@@ -50,8 +50,18 @@ object Phases {
     private fun text(m: Msg) = m.text?.takeIf { it.isNotBlank() && !Stats.SYSTEM.containsMatchIn(it) }
     private fun proposal(m: Msg) = m.mine && text(m)?.let { PROPOSE.containsMatchIn(it) } == true
 
-    fun compute(data: ExportData, ids: Set<String>, verdicts: List<Verdicts.Verdict>, exportEndMs: Long, p: Profile = Profile.DEFAULT): Result {
-        val since = exportEndMs - YEARS * 365L * DAY
+    /** A proposal to meet, by either side ("usciamo", "ci vediamo", "il tuo numero"). */
+    internal fun proposes(m: Msg) = text(m)?.let { PROPOSE.containsMatchIn(it) } == true
+    /** My proposal to meet that got a yes: her first three messages within a day hold a yes and no refusal. */
+    internal fun accepted(ms: List<Msg>): Boolean = ms.indices.any { i ->
+        proposal(ms[i]) && ms.drop(i + 1).filter { !it.mine && it.ts - ms[i].ts <= DAY }.take(3)
+            .let { a -> a.any { text(it)?.let(YES::containsMatchIn) == true } && !NO.containsMatchIn(a.mapNotNull(::text).joinToString(" ")) }
+    }
+
+    /** years: how far back from the end of the export (null = everything). */
+    fun compute(data: ExportData, ids: Set<String>, verdicts: List<Verdicts.Verdict>, exportEndMs: Long, p: Profile = Profile.DEFAULT,
+                years: Int? = YEARS): Result {
+        val since = years?.let { exportEndMs - it * 365L * DAY } ?: Long.MIN_VALUE
         val label = verdicts.associate { it.id to it.label }
         val ex = Phase.entries.associateWith { ArrayList<Example>() }
         data class Early(val dev: Boolean, val story: Boolean, val firstReplyMin: Double?, val herQ: Int, val interview: Int, val herShare: Double, val herReopens: Boolean)

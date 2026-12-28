@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -106,7 +107,8 @@ fun StatsScreen(vm: AppViewModel, l: Loaded, onOpenContact: () -> Unit) {
         }
         Facts(a)
         Gap(Space.s4)
-        ScopeBar(only, countedN, whoOpen, onScope = vm::setOnlyMarked, onWho = { whoOpen = !whoOpen })
+        val period by vm.period.collectAsState()
+        ScopeBar(only, countedN, whoOpen, period, onScope = vm::setOnlyMarked, onWho = { whoOpen = !whoOpen }, onPeriod = vm::setPeriod)
         Gap(Space.s4)
         if (whoOpen) {
             Panel("Chi conta nelle analytics", note = "Sono accese le chat che sembrano con ${pf.t("una ragazza", "un ragazzo")}, stimate da come scrivete (\"sono ${pf.t("stanca", "stanco")}\", \"sei ${pf.t("seria", "serio")}\") o dal nome. Spegni ${pf.t("amiche", "amici")} e parenti, accendi chi manca.") {
@@ -121,6 +123,11 @@ fun StatsScreen(vm: AppViewModel, l: Loaded, onOpenContact: () -> Unit) {
         Panel("Quando ti rispondono prima", note = "Quanto ci mettono a risponderti quando riapri tu una chat, per giorno e ora del tuo messaggio. Più intenso = più veloce") { SpeedGrid(a.replySpeed) }
         Gap(Space.s4)
         Panel("Dove arrivano le chat che apri", note = "Chat iniziate da te, escluse le ultime 2 settimane") { FunnelChart(a.funnel) }
+        Gap(Space.s4)
+        val girlsFunnel by vm.girlsFunnel.collectAsState()
+        Panel("Dalla chat all'appuntamento", note = "Le chat che contano (${pf.girls} e quelle segnate da te) e quante passano ogni passo, fino a quelle andate bene. La percentuale è su quelle rimaste al passo prima.") {
+            GirlsFunnelChart(girlsFunnel)
+        }
         Gap(Space.s4)
         Panel("Chi ti cerca", note = "Risposte alle tue storie e reazioni ai tuoi messaggi negli ultimi 12 mesi, cose che fanno senza che tu chieda. Un like dopo cui nessuno scrive per 6 ore chiude il discorso: non conta come interesse, lo vedi a parte. In cima chi ne ha fatti di più negli ultimi 3 mesi.") {
             InterestList(a.interest, a.interestCount)
@@ -164,8 +171,10 @@ fun StatsScreen(vm: AppViewModel, l: Loaded, onOpenContact: () -> Unit) {
     }
 }
 
+private val PERIODS = listOf(1 to "1 anno", 3 to "3 anni", 5 to "5 anni", null to "Tutto")
+
 @Composable
-private fun ScopeBar(only: Boolean, countedN: Int, whoOpen: Boolean, onScope: (Boolean) -> Unit, onWho: () -> Unit) {
+private fun ScopeBar(only: Boolean, countedN: Int, whoOpen: Boolean, period: Int?, onScope: (Boolean) -> Unit, onWho: () -> Unit, onPeriod: (Int?) -> Unit) {
     val c = LocalMalm.current
     val pf = LocalProfile.current
     Column(verticalArrangement = Arrangement.spacedBy(Space.s3)) {
@@ -177,7 +186,12 @@ private fun ScopeBar(only: Boolean, countedN: Int, whoOpen: Boolean, onScope: (B
                         .clickable(role = Role.RadioButton) { onScope(v) }.padding(vertical = Space.s3))
             }
         }
-        LineButton(if (whoOpen) "Chiudi" else "Scegli chi conta", active = whoOpen, onClick = onWho)
+        // who counts, and over how long: the period also sets the steps of "Falla innamorarla" and the funnel
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s2), verticalAlignment = Alignment.CenterVertically) {
+            LineButton(if (whoOpen) "Chiudi" else "Scegli chi conta", active = whoOpen, onClick = onWho)
+            HGap(Space.s2)
+            PERIODS.forEach { (y, label) -> LineButton(label, active = y == period) { onPeriod(y) } }
+        }
     }
 }
 
@@ -461,6 +475,34 @@ private fun FunnelChart(f: Stats.Funnel) {
     }
 }
 
+@Composable
+private fun GirlsFunnelChart(steps: List<com.malmostosa.core.GirlsFunnel.Step>?) {
+    val c = LocalMalm.current
+    if (steps == null) { Text("Calcolo…", style = Type.small.copy(color = c.ink2)); return }
+    val top = steps.firstOrNull()?.n ?: 0
+    if (top == 0) { Text("Nessuna chat che conta in questo periodo.", style = Type.small.copy(color = c.ink2)); return }
+    Column(verticalArrangement = Arrangement.spacedBy(Space.s3)) {
+        steps.forEachIndexed { i, st ->
+            Column {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(st.label, style = Type.label.copy(color = c.ink), modifier = Modifier.weight(1f), maxLines = 1)
+                    Text(n(st.n), style = Type.label.copy(color = c.ink))
+                    if (i > 0) { HGap(Space.s2); Text(pct(if (steps[i - 1].n > 0) st.n.toDouble() / steps[i - 1].n else null), style = Type.tiny.copy(color = c.pinkInk)) }
+                }
+                Gap(Space.s1)
+                // a funnel: each bar centred, as wide as its share of the first step
+                Box(Modifier.fillMaxWidth().height(14.dp), contentAlignment = Alignment.Center) {
+                    val w = st.n.toFloat() / top
+                    if (w > 0) Box(Modifier.fillMaxWidth(w).height(14.dp).clip(RoundedCornerShape(4.dp)).background(if (i == steps.lastIndex) c.pink else c.seriesMe))
+                    else Box(Modifier.width(2.dp).height(14.dp).background(c.line))
+                }
+            }
+        }
+        Text("Proposta e sì li riconosce da parole come usciamo, ci vediamo, il tuo numero, e da un sì entro un giorno: è una stima.",
+            style = Type.small.copy(fontSize = 12.5.sp, color = c.ink2))
+    }
+}
+
 private val TREND = mapOf("up" to "in crescita", "down" to "in calo", "flat" to "stabile")
 private fun plural(k: Int, one: String, many: String) = "${n(k)} ${if (k == 1) one else many}"
 
@@ -559,10 +601,12 @@ private fun MalamentePanel(verdicts: List<Verdicts.Verdict>, onOpen: (String) ->
     if (judged.isEmpty()) { Text("Ancora troppo pochi messaggi per giudicarti.", style = Type.small.copy(color = c.ink2)); return }
     val count = judged.groupingBy { it.meLabel!! }.eachCount()
     val mal = count["malmostosa"] ?: 0; val mis = count["misteriosa"] ?: 0; val pre = count["preciosa"] ?: 0
-    val overall = when { mal > maxOf(mis, pre) -> "malmostosa"; pre > maxOf(mis, mal) -> "preciosa"; else -> "misteriosa" }
+    val overall = com.malmostosa.core.MyLevel.overall(mal, mis, pre)
     val bad = judged.filter { it.meLabel == "malmostosa" }
     // the most common reason across the chats where you are malamente
     val why = bad.flatMap { it.meReasons }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(2).map { it.key }
+    val next = com.malmostosa.core.MyLevel.next(mal, mis, pre)
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         Mascot(Mood.MALAMENTE, Modifier.width(96.dp), knock = c.surface)
         HGap(Space.s4)
@@ -572,6 +616,23 @@ private fun MalamentePanel(verdicts: List<Verdicts.Verdict>, onOpen: (String) ->
             Text("${pf.myLabel("malmostosa").replaceFirstChar { it.uppercase() }} con ${n(mal)}, ${pf.myLabel("misteriosa")} con ${n(mis)}, ${pf.myLabel("preciosa")} con ${n(pre)}.", style = Type.small.copy(color = c.ink))
             if (why.isNotEmpty()) Text("Quando sei ${pf.myLabel("malmostosa")}: ${why.joinToString(", ")}.", style = Type.small.copy(color = c.ink2))
         }
+    }
+    // how far to the next level, with a tip that does not take you too seriously
+    Gap(Space.s4)
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(next.label?.let { "Prossimo livello: ${pf.myLabel(it)}" } ?: "Livello massimo", style = Type.label.copy(color = c.ink), modifier = Modifier.weight(1f))
+        Text("${Math.round(next.progress * 100)}%", style = Type.label.copy(color = c.pinkInk))
+    }
+    Gap(Space.s2)
+    Box(Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(6.dp)).background(c.surface2)) {
+        Box(Modifier.fillMaxWidth(next.progress.coerceIn(0.03f, 1f)).height(12.dp).clip(RoundedCornerShape(6.dp)).background(c.pink))
+    }
+    Gap(Space.s2)
+    if (next.label != null) Text("Ti ${if (next.chats == 1) "manca una chat" else "mancano ${n(next.chats)} chat"} in cui fare meglio.", style = Type.small.copy(color = c.ink2))
+    tips(overall, why, pf).forEach { Gap(Space.s1); Text("· $it", style = Type.small.copy(color = c.pinkInk)) }
+    Gap(Space.s3)
+    LineButton("Condividi il recap") {
+        Recap.share(ctx, pf, Recap.Data(overall, mal, mis, pre, why, next.label, next.progress))
     }
     if (bad.isEmpty()) return
     Gap(Space.s3)
@@ -595,6 +656,25 @@ private fun MalamentePanel(verdicts: List<Verdicts.Verdict>, onOpen: (String) ->
         }
     }
     if (list.size > 6) { Gap(Space.s2); LineButton(if (all) "Mostra meno" else "Mostra ${pf.t("tutte", "tutti")} (${n(list.size)})", onClick = { all = !all }) }
+}
+
+/** Tips for the next level, one per reason the owner gets the bad label, plus one for where they stand. Ironic on purpose. */
+private fun tips(overall: String, why: List<String>, p: com.malmostosa.core.Profile): List<String> {
+    val byReason = why.mapNotNull { r ->
+        when {
+            r.startsWith("scrivi poco") -> "Scrivi poco. I messaggi sono gratis: abbiamo controllato."
+            r.startsWith("la conversazione la porta avanti") -> "La conversazione la porta avanti ${p.lei}. Una domanda ogni tanto non ti farà male, promesso."
+            r.startsWith("chiudi tu") -> "Chiudi tu le conversazioni. Non è una gara a chi sparisce per primo."
+            r.startsWith("rispondi a monosillabi") -> "Rispondi a monosillabi. «ok» non è una risposta, è una resa."
+            else -> null
+        }
+    }
+    val general = when (overall) {
+        "malmostosa" -> "Il telefono funziona anche per rispondere, non solo per guardare le storie."
+        "misteriosa" -> "Sei a metà strada: un filo di entusiasmo in più e sali di livello."
+        else -> "Sei ${p.myLabel("preciosa")}. Adesso non montarti la testa."
+    }
+    return (byReason + general).take(3)
 }
 
 private fun redFlagNote(p: com.malmostosa.core.Profile): String {

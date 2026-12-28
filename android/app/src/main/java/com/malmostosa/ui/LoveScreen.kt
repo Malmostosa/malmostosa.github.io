@@ -67,7 +67,8 @@ fun LoveScreen(vm: AppViewModel, l: Loaded, onUseDraft: () -> Unit) {
                 HGap(Space.s3)
                 Column(Modifier.padding(bottom = Space.s2)) {
                     Text(pf.love, style = Type.title.copy(fontSize = 24.sp, color = c.ink))
-                    Text("Le chat che negli ultimi ${Phases.YEARS} anni sono andate avanti, fase per fase. Tocca una fase per aprirla.",
+                    val years by vm.period.collectAsState()
+                    Text("Le chat che ${years?.let { if (it == 1) "nell'ultimo anno" else "negli ultimi $it anni" } ?: "da sempre"} sono andate avanti, fase per fase. Tocca una fase per aprirla.",
                         style = Type.small.copy(color = c.ink2))
                 }
             }

@@ -157,6 +157,29 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var verdictJob: Job? = null
     /** "Falla innamorarla": the steps of falling for someone, with the owner's lines that worked. */
     val phases = MutableStateFlow<com.malmostosa.core.Phases.Result?>(null)
+    /** From the chats that count to the ones that went well, step by step (Analytics). */
+    val girlsFunnel = MutableStateFlow<List<com.malmostosa.core.GirlsFunnel.Step>?>(null)
+
+    /** How many years back from the end of the export the analytics, the steps and the funnel count; null = all. */
+    val period = MutableStateFlow(prefs.getInt("period", com.malmostosa.core.Phases.YEARS).takeIf { it > 0 })
+
+    fun setPeriod(years: Int?) {
+        if (years == period.value) return
+        period.value = years
+        prefs.edit().putInt("period", years ?: 0).apply()
+        val l = loaded.value ?: return
+        viewModelScope.launch(Dispatchers.Default) { loaded.value = compute(l.data, l.demo) }
+    }
+
+    private fun sinceOf(end: Long) = period.value?.let { end - it * 365L * 86_400_000L }
+
+    /** Only the messages (and likes) inside the period; chats left empty drop out. */
+    private fun windowed(d: ExportData, end: Long): ExportData {
+        val since = sinceOf(end) ?: return d
+        return d.copy(chats = d.chats.mapNotNull { c ->
+            c.messages.filter { it.ts >= since }.takeIf { it.isNotEmpty() }?.let { ms -> c.copy(messages = ms, likes = c.likes.filter { it >= since }) }
+        })
+    }
     /** A sentence picked in "Falla innamorarla" to start from in Rispondi. */
     val draftRequest = MutableStateFlow<String?>(null)
 
@@ -168,7 +191,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val end = Stats.exportEnd(l.data, System.currentTimeMillis())
             val v = com.malmostosa.core.Verdicts.compute(l.data, ids, end, profile.value)
             verdicts.value = v
-            phases.value = com.malmostosa.core.Phases.compute(l.data, ids, v, end, profile.value)
+            phases.value = com.malmostosa.core.Phases.compute(l.data, ids, v, end, profile.value, period.value)
+            girlsFunnel.value = com.malmostosa.core.GirlsFunnel.compute(l.data, ids, sinceOf(end), profile.value)
         }
     }
 
@@ -182,7 +206,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         markedJob = viewModelScope.launch(Dispatchers.Default) {
             val now = System.currentTimeMillis()
             val keep = l.data.chats.filter { counted(l, it.id) }
-            markedAnalytics.value = Stats.analytics(l.data.copy(chats = keep), zone, now, Stats.exportEnd(l.data, now), profile.value)
+            val end = Stats.exportEnd(l.data, now)
+            markedAnalytics.value = Stats.analytics(windowed(l.data.copy(chats = keep), end), zone, now, end, profile.value)
         }
     }
 
@@ -197,7 +222,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             demo = demo, data = d,
             contacts = Stats.contacts(d, now, end),
             lastTs = d.chats.associate { c -> c.id to c.messages.last().ts },
-            analytics = Stats.analytics(d, zone, now, end, profile.value),
+            analytics = Stats.analytics(windowed(d, end), zone, now, end, profile.value),
             gender = d.chats.associate { it.id to Gender.guess(it) },
             malmostose = Stats.malmostose(d, now),
             changes = Merge.changes(d),

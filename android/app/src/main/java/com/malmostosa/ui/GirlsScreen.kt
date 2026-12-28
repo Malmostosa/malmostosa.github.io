@@ -51,6 +51,7 @@ fun GirlsScreen(vm: AppViewModel, l: Loaded, onOpenContact: () -> Unit) {
     val all by vm.verdicts.collectAsState()
     val links by vm.links.collectAsState()
     var showFew by rememberSaveable { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(setOf<String>()) }
     val list = all
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(Space.s4)) {
         if (l.demo) item { DemoBanner(); Gap(Space.s4) }
@@ -63,15 +64,21 @@ fun GirlsScreen(vm: AppViewModel, l: Loaded, onOpenContact: () -> Unit) {
             val inGroup = list.filter { it.label == g.label }
             val judged = inGroup.filter { it.her != null }.sortedWith(compareBy({ it.source != "recenti" }, { -(it.her ?: 0) }))
             val few = inGroup.filter { it.her == null }
-            item(key = "h-${g.label}") { GroupHeader(g, judged.size + few.size) }
-            if (judged.isEmpty() && few.isEmpty()) item { Text("${pf.t("Nessuna", "Nessuno")}, per ora.", style = Type.small.copy(color = c.ink2), modifier = Modifier.padding(bottom = Space.s4)) }
-            items(judged, key = { "v-${it.id}" }) { v -> VerdictRow(v, extra = chasing(l, v.id, links, pf)) { vm.focusContact.value = v.id; onOpenContact() } }
-            if (few.isNotEmpty()) {
-                item(key = "few-${g.label}") {
-                    LineButton(if (showFew) "Nascondi ${pf.t("le", "i")} ${few.size} con pochi messaggi" else "Mostra ${pf.t("le", "i")} ${few.size} con pochi messaggi",
-                        modifier = Modifier.padding(vertical = Space.s2)) { showFew = !showFew }
+            val isOpen = g.label in open
+            // closed: the group's totals only; a tap opens the chats
+            item(key = "h-${g.label}") {
+                GroupHeader(g, judged.size + few.size, isOpen, summary(inGroup, pf)) { open = if (isOpen) open - g.label else open + g.label }
+            }
+            if (isOpen) {
+                if (judged.isEmpty() && few.isEmpty()) item { Text("${pf.t("Nessuna", "Nessuno")}, per ora.", style = Type.small.copy(color = c.ink2), modifier = Modifier.padding(bottom = Space.s4)) }
+                items(judged, key = { "v-${it.id}" }) { v -> VerdictRow(v, extra = chasing(l, v.id, links, pf)) { vm.focusContact.value = v.id; onOpenContact() } }
+                if (few.isNotEmpty()) {
+                    item(key = "few-${g.label}") {
+                        LineButton(if (showFew) "Nascondi ${pf.t("le", "i")} ${few.size} con pochi messaggi" else "Mostra ${pf.t("le", "i")} ${few.size} con pochi messaggi",
+                            modifier = Modifier.padding(vertical = Space.s2)) { showFew = !showFew }
+                    }
+                    if (showFew) items(few, key = { "f-${it.id}" }) { v -> VerdictRow(v) { vm.focusContact.value = v.id; onOpenContact() } }
                 }
-                if (showFew) items(few, key = { "f-${it.id}" }) { v -> VerdictRow(v) { vm.focusContact.value = v.id; onOpenContact() } }
             }
             item { Gap(Space.s5) }
         }
@@ -125,20 +132,35 @@ private fun ChancesHeader(ch: Chances) {
     Text(text, style = Type.small.copy(color = c.ink2))
 }
 
+/** A group's totals in one line: how much they write on average against you, and how many messages in all. */
+private fun summary(vs: List<Verdict>, p: com.malmostosa.core.Profile): String? {
+    val scored = vs.filter { it.her != null }
+    if (vs.isEmpty()) return null
+    val parts = mutableListOf("${vs.sumOf { it.messages }} messaggi")
+    if (scored.isNotEmpty()) {
+        parts.add(0, "in media ${p.lei} ${scored.sumOf { it.her!! } / scored.size}, tu ${scored.sumOf { it.me ?: 0 } / scored.size}")
+    }
+    val flagged = vs.count { it.flags.isNotEmpty() }
+    if (flagged > 0) parts += "$flagged con red flag"
+    return parts.joinToString(" · ")
+}
+
 @Composable
-private fun GroupHeader(g: Group, n: Int) {
+private fun GroupHeader(g: Group, n: Int, open: Boolean, summary: String?, onToggle: () -> Unit) {
     val c = LocalMalm.current
-    val pf = LocalProfile.current
-    Row(Modifier.fillMaxWidth().padding(bottom = Space.s2), verticalAlignment = Alignment.Bottom) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onToggle).padding(bottom = Space.s2),
+        verticalAlignment = Alignment.Bottom) {
         Mascot(g.mood, Modifier.width(78.dp), strokeWidth = 12f)
         HGap(Space.s3)
-        Column(Modifier.padding(bottom = Space.s2)) {
+        Column(Modifier.weight(1f).padding(bottom = Space.s2)) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text("$n", style = Type.paint.copy(fontSize = 38.sp, lineHeight = 40.sp, color = c.pinkInk))
                 HGap(Space.s2)
-                Text(g.title.lowercase(), style = Type.brush.copy(fontSize = 30.sp, color = c.ink))
+                Text(g.title.lowercase(), style = Type.brush.copy(fontSize = 30.sp, color = c.ink), modifier = Modifier.weight(1f))
+                Text(if (open) "Chiudi" else "Apri", style = Type.tiny.copy(color = c.ink2), modifier = Modifier.padding(bottom = 6.dp))
             }
             Text(g.note, style = Type.small.copy(color = c.ink2))
+            if (summary != null) Text(summary, style = Type.small.copy(fontSize = 12.5.sp, color = c.pinkInk))
         }
     }
 }
