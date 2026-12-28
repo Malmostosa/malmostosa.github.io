@@ -7,11 +7,12 @@ const boy = Profile.DEFAULT, girl = new Profile('F', 'M');
 const d = (label: string): RecapData => ({ label, mal: 0, mis: 0, pre: 0, why: [], next: null, progress: 0 });
 
 it('recap phrases follow the level', () => {
-  expect(lines(boy, d('malmostosa'))).toEqual(['Gli occhi, chico. Non mentono mai.', 'Riesci a fare peggio di me?']);
-  expect(lines(girl, d('malmostosa'))[0]).toBe('Malmostosa e peligrosa: visualizzo e non rispondo.');
-  expect(lines(girl, d('preciosa'))[0]).toBe('Wifey material: mi basta fare gli occhi dolci.');
+  expect(lines(boy, d('malmostosa'))).toEqual(['♪ \u201CBello e impossibile\u201D.', 'Riesci a fare peggio di me?']);
+  expect(lines(girl, d('malmostosa'))[0]).toBe('♪ \u201CPazza\u201D, e pure peligrosa.');
+  expect(lines(boy, d('misteriosa'))[0]).toBe('Gli occhi, chico. Non mentono mai.');
+  expect(lines(girl, d('misteriosa'))[0]).toBe('Metà angelo, metà visualizzato.');
+  expect(lines(girl, d('preciosa'))[0]).toBe('Wifey material: non prenderla per sottona.');
   expect(lines(girl, d('preciosa'))[1]).toBe('Scommetti che sei più malmostosa di me?');
-  expect(lines(boy, d('misteriosa'))[1]).toBe('E tu quanto sei malamente?');
 });
 
 it('the recap mascot follows the level', () => {

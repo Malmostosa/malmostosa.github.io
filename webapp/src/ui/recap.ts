@@ -26,9 +26,9 @@ const PAINT = '"Rubik Wet Paint", sans-serif', BRUSH = '"Nanum Brush Script", cu
  */
 export function lines(p: Profile, d: RecapData): [string, string] {
   const boy = p.me === 'M';
-  if (d.label === 'malmostosa') return [boy ? 'Gli occhi, chico. Non mentono mai.' : 'Malmostosa e peligrosa: visualizzo e non rispondo.', 'Riesci a fare peggio di me?'];
-  if (d.label === 'misteriosa') return [boy ? 'Né carne né pesce: rispondo quando mi va.' : "Un po' angelo, un po' visualizzato.", `E tu quanto sei ${boy ? 'malamente' : 'malmostosa'}?`];
-  return [boy ? "Husband material: manca solo l'anello." : 'Wifey material: mi basta fare gli occhi dolci.', `Scommetti che sei più ${p.myLabel('malmostosa')} di me?`];
+  if (d.label === 'malmostosa') return [boy ? '♪ \u201CBello e impossibile\u201D.' : '♪ \u201CPazza\u201D, e pure peligrosa.', 'Riesci a fare peggio di me?'];
+  if (d.label === 'misteriosa') return [boy ? 'Gli occhi, chico. Non mentono mai.' : 'Metà angelo, metà visualizzato.', `E tu quanto sei ${boy ? 'malamente' : 'malmostosa'}?`];
+  return [boy ? '♪ \u201CSarà perché ti amo\u201D: e manco vi siete visti.' : 'Wifey material: non prenderla per sottona.', `Scommetti che sei più ${p.myLabel('malmostosa')} di me?`];
 }
 
 /** "scrivi poco" said by the owner about themself: "scrivo poco". */
@@ -111,7 +111,7 @@ export async function drawRecap(p: Profile, d: RecapData, light = false): Promis
   cv.drawImage(await mascotImage(p.me === 'M', d.label, k, 12 / s), W - 707 * s - 40, 330, 707 * s, 460);
 
   // the verdict and how far to the top
-  block(cv, `Con ${p.t('le', 'i')} ${p.girls}\nsono`, 80, 400, `500 66px ${TEXT}`, 66, k.ink, 470);
+  block(cv, `Con ${p.t('le', 'i')} ${p.girls}:`, 80, 420, `500 66px ${TEXT}`, 66, k.ink, 470);
   // the label on one line: the size comes down until it fits ("Malamente" is wider than "Preciosa")
   const label = capitalize(p.myLabel(d.label));
   let size = 168;
