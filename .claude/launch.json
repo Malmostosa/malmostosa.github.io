@@ -1,6 +1,30 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "malmostosa", "runtimeExecutable": "python3", "runtimeArgs": ["server.py"], "port": 8765 }
+    {
+      "name": "malmostosa",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "server.py"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "webapp",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "webapp",
+        "run",
+        "preview",
+        "--",
+        "--base",
+        "/Malmostosa/app/",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "port": 4173
+    }
   ]
 }
