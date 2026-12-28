@@ -7,7 +7,8 @@ import { capitalize, MESI } from '../core/util';
 import type { Verdict } from '../core/verdicts';
 import { changed, openContact, vm, zone, type Loaded } from '../state';
 import { zoned } from '../core/util';
-import { avatar, demoBanner, lineButton, mascot, screenTitle, type Mood } from './brand';
+import { avatar, demoBanner, lineButton, mascot, panel, screenTitle, type Mood } from './brand';
+import { malamentePanel } from './stats';
 import { h } from './dom';
 
 interface Group { label: string; title: string; note: string; mood: Mood }
@@ -101,6 +102,9 @@ export function girlsScreen(l: Loaded): HTMLElement {
           () => { showFew = !showFew; changed(); }, { cls: 'few' }) : null,
         ...(showFew ? few.map((v) => verdictRow(v)) : [])])));
   }
+  // your own side of the same chats, right before the chances you lost
+  out.push(panel(pf.myTitle, { note: `Il tuo lato di ogni chat, con la stessa formula ${pf.t('delle ragazze', 'dei ragazzi')}: quanto scrivi, quanto porti avanti la conversazione, chi chiude, monosillabi, risposte alle sue storie. Stesse soglie: ${pf.myLabel('preciosa')}, ${pf.myLabel('misteriosa')} o ${pf.myLabel('malmostosa')}.` },
+    malamentePanel(list)));
   // chances lost and dropped: need each chat linked to its account, and the follower lists
   const noFollowData = l.data.followers.size === 0 && l.data.following.size === 0;
   const lost = Links.lost(l.data, list, vm.links), dropped = Links.dropped(l.data, list, vm.links);

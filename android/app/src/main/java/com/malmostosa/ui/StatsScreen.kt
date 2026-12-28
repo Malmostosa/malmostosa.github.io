@@ -151,11 +151,6 @@ fun StatsScreen(vm: AppViewModel, l: Loaded, onOpenContact: () -> Unit) {
             if (a.pendingCount > a.pending.size) Text("e altre ${a.pendingCount - a.pending.size}", style = Type.small.copy(color = c.ink2))
         }
         Gap(Space.s4)
-        val verdicts by vm.verdicts.collectAsState()
-        Panel(pf.myTitle, note = "Il tuo lato di ogni chat, con la stessa formula ${pf.t("delle ragazze", "dei ragazzi")}: quanto scrivi, quanto porti avanti la conversazione, chi chiude, monosillabi, risposte alle sue storie. Stesse soglie: ${pf.myLabel("preciosa")}, ${pf.myLabel("misteriosa")} o ${pf.myLabel("malmostosa")}.") {
-            MalamentePanel(verdicts.orEmpty()) { vm.focusContact.value = it; onOpenContact() }
-        }
-        Gap(Space.s4)
         Panel("Red flag", note = redFlagNote(pf)) {
             RedFlagList(a.redFlags) { vm.focusContact.value = it; onOpenContact() }
         }
@@ -264,7 +259,7 @@ private fun Facts(a: Stats.Analytics) {
 }
 
 @Composable
-private fun Panel(title: String, note: String? = null, legend: Boolean = false, legendThem: String = "Gli altri", content: @Composable () -> Unit) {
+internal fun Panel(title: String, note: String? = null, legend: Boolean = false, legendThem: String = "Gli altri", content: @Composable () -> Unit) {
     val c = LocalMalm.current
     val pf = LocalProfile.current
     Column(
@@ -569,7 +564,7 @@ private fun RedFlagList(flags: List<RedFlags.Flag>, onOpen: (String) -> Unit) {
 }
 
 @Composable
-private fun MalamentePanel(verdicts: List<Verdicts.Verdict>, onOpen: (String) -> Unit) {
+internal fun MalamentePanel(verdicts: List<Verdicts.Verdict>, onOpen: (String) -> Unit) {
     val c = LocalMalm.current
     val pf = LocalProfile.current
     val judged = verdicts.filter { it.meLabel != null }

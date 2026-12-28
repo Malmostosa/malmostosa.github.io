@@ -82,6 +82,13 @@ fun GirlsScreen(vm: AppViewModel, l: Loaded, onOpenContact: () -> Unit) {
             }
             item { Gap(Space.s5) }
         }
+        // your own side of the same chats, right before the chances you lost
+        item(key = "me") {
+            Panel(pf.myTitle, note = "Il tuo lato di ogni chat, con la stessa formula ${pf.t("delle ragazze", "dei ragazzi")}: quanto scrivi, quanto porti avanti la conversazione, chi chiude, monosillabi, risposte alle sue storie. Stesse soglie: ${pf.myLabel("preciosa")}, ${pf.myLabel("misteriosa")} o ${pf.myLabel("malmostosa")}.") {
+                MalamentePanel(list) { vm.focusContact.value = it; onOpenContact() }
+            }
+            Gap(Space.s5)
+        }
         // chances lost and dropped: need each chat linked to its account, and the follower lists
         val chances = Chances(l, list, links)
         item(key = "chances") { ChancesHeader(chances) }

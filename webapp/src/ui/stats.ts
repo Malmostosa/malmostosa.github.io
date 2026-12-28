@@ -60,8 +60,6 @@ export function statsScreen(l: Loaded): HTMLElement {
         h('div', { class: 'grow' }, h('p', { class: 'label' }, p.name), h('p', { class: 'muted small' }, `Il tuo ultimo messaggio: ${p.since}`)),
         lineButton('Rispondi', () => openContact(p.id)))]),
       a.pendingCount > a.pending.length ? h('p', { class: 'muted small' }, `e altre ${a.pendingCount - a.pending.length}`) : null),
-    panel(pf.myTitle, { note: `Il tuo lato di ogni chat, con la stessa formula ${pf.t('delle ragazze', 'dei ragazzi')}: quanto scrivi, quanto porti avanti la conversazione, chi chiude, monosillabi, risposte alle sue storie. Stesse soglie: ${pf.myLabel('preciosa')}, ${pf.myLabel('misteriosa')} o ${pf.myLabel('malmostosa')}.` },
-      malamentePanel(vm.verdicts ?? [])),
     panel('Red flag', { note: redFlagNote(pf) }, redFlagList(a.redFlags)),
     panel('Chat senza profilo', { note: "Chat che contano, ma l'export non dice a quale account Instagram corrispondono. Collegale per vedere chi ti segue, chi hai perso e cosa fa fuori dalla chat." },
       unlinkedList(l, unlinked)));
@@ -283,7 +281,7 @@ function redFlagList(flags: RedFlags.Flag[]): HTMLElement {
     flags.length > 8 ? lineButton(ui.flagsAll ? 'Mostra meno' : `Mostra tutte (${n(flags.length)})`, () => { ui.flagsAll = !ui.flagsAll; changed(); }, { cls: 'gap-top' }) : null);
 }
 
-function malamentePanel(verdicts: Verdict[]): HTMLElement {
+export function malamentePanel(verdicts: Verdict[]): HTMLElement {
   const pf = vm.profile;
   const judged = verdicts.filter((v) => v.meLabel !== null);
   if (!judged.length) return h('p', { class: 'muted small' }, 'Ancora troppo pochi messaggi per giudicarti.');
