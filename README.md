@@ -14,6 +14,12 @@
 </p>
 
 <p align="center">
+  <a href="https://davide-santaniello-eng.github.io/Malmostosa/"><b>Sito</b></a> ·
+  <a href="https://davide-santaniello-eng.github.io/Malmostosa/app/"><b>Webapp per iPhone</b></a> ·
+  <a href="https://github.com/davide-santaniello-eng/Malmostosa/releases/latest"><b>Scarica l'APK per Android</b></a>
+</p>
+
+<p align="center">
   <img src="docs/img/hero.png" alt="Quattro schermate dell'app: Rispondi, Malmostometro, Falla innamorarla, Analytics" width="100%">
 </p>
 
