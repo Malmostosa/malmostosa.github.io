@@ -1,5 +1,5 @@
 // Port of Brand.kt / App.kt pieces: icons, the mascot, the rhinestone wordmark, buttons, avatars.
-import mascotSvg from '../../../site/img/malmostosa.svg?raw';
+import mascotSvg from '../../../web/assets/mascotte.svg?raw';
 import type { Chat } from '../core/model';
 import { vm } from '../state';
 import { h, s, type Child } from './dom';
@@ -25,7 +25,7 @@ export function icon(name: string, label?: string): SVGElement {
 
 export type Mood = 'GRUMPY' | 'THINKING' | 'SMILE' | 'PRECIOSA' | 'MALAMENTE';
 
-/** The symbols of site/img/malmostosa.svg, put once in the page; each mascot is a few <use> of them. */
+/** The symbols of web/assets/mascotte.svg (tools/build_mascot.py), put once in the page; each mascot is a few <use> of them. */
 export function installMascot() {
   const symbols = mascotSvg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<use [^>]*\/>/g, '');
   const holder = document.createElement('div');

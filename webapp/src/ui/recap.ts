@@ -3,7 +3,7 @@
 // wordmark, a QR code to the site and the address in words; the link also goes to the clipboard, for Instagram's link
 // sticker. Only the owner's own counts and label go in it: no names, no messages.
 import logoUrl from '../../../site/img/logo.png';
-import mascotSvg from '../../../site/img/malmostosa.svg?raw';
+import mascotSvg from '../../../web/assets/mascotte.svg?raw';
 import type { Profile } from '../core/profile';
 import { qrRects, SITE, SITE_SHORT } from '../core/qr';
 import { capitalize } from '../core/util';
@@ -20,6 +20,17 @@ const LIGHT: Look = { bg: '#F7F3F5', surface: '#FFFFFF', ink: '#161214', ink2: '
 
 const PAINT = '"Rubik Wet Paint", sans-serif', BRUSH = '"Nanum Brush Script", cursive', TEXT = '"Montserrat", sans-serif';
 
+/**
+ * The recap's two phrases for the level reached: the line under the bar and the question in the band to whoever sees
+ * the story. The top (malamente or malmostosa) is the goal, so the tone goes from apologetic to proud.
+ */
+export function lines(p: Profile, d: RecapData): [string, string] {
+  const boy = p.me === 'M';
+  if (d.label === 'malmostosa') return [boy ? 'Gli occhi, chico. Non mentono mai.' : "Visualizzo e non rispondo: è un'arte.", 'Riesci a fare peggio di me?'];
+  if (d.label === 'misteriosa') return [boy ? 'Né carne né pesce: rispondo quando mi va.' : "Un po' angelo, un po' visualizzato.", `E tu quanto sei ${boy ? 'malamente' : 'malmostosa'}?`];
+  return [boy ? "Husband material: manca solo l'anello." : 'Wifey material: mi basta fare gli occhi dolci.', `Scommetti che sei più ${p.myLabel('malmostosa')} di me?`];
+}
+
 /** "scrivi poco" said by the owner about themself: "scrivo poco". */
 export function firstPerson(reason: string): string {
   return reason.replaceAll('scrivi', 'scrivo').replaceAll('chiudi tu', 'chiudo io').replaceAll('rispondi', 'rispondo');
@@ -34,10 +45,18 @@ function image(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** The owner's own figure, as a standalone SVG: boy malamente or girl grumpy. */
-async function mascotImage(boy: boolean, k: Look, strokeWidth: number): Promise<HTMLImageElement> {
+/** The symbols that draw the owner at a level, as in the app: malamente in shades, misterioso, precioso; she sulks, smiles or glows. */
+export function mascotIds(boy: boolean, label: string): [string, string, string] {
+  if (boy) return ['m-malamente-fill', 'm-malamente-body', label === 'malmostosa' ? 'm-malamente' : label === 'misteriosa' ? 'm-boy-mystery' : 'm-boy-precioso'];
+  if (label === 'malmostosa') return ['m-fill', 'm-body', 'm-grumpy'];
+  if (label === 'misteriosa') return ['m-fill', 'm-body', 'm-smile'];
+  return ['m-preciosa-fill', 'm-preciosa-body', 'm-preciosa'];
+}
+
+/** The owner's own figure at their level, as a standalone SVG. */
+async function mascotImage(boy: boolean, label: string, k: Look, strokeWidth: number): Promise<HTMLImageElement> {
   const symbols = mascotSvg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<use [^>]*\/>/g, '');
-  const ids = boy ? ['m-malamente-fill', 'm-malamente-body', 'm-malamente'] : ['m-fill', 'm-body', 'm-grumpy'];
+  const ids = mascotIds(boy, label);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 707 952" width="707" height="952" color="${k.pink}" stroke-width="${strokeWidth}">${symbols}` +
     `<use href="#${ids[0]}" color="${k.bg}"/><use href="#${ids[1]}"/><use href="#${ids[2]}"/></svg>`;
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
@@ -89,21 +108,25 @@ export async function drawRecap(p: Profile, d: RecapData, light = false): Promis
 
   // the owner's own mascot, big, on the right (stroke 12 px once scaled, as on Android)
   const s = 460 / 952;
-  cv.drawImage(await mascotImage(p.me === 'M', k, 12 / s), W - 707 * s - 40, 330, 707 * s, 460);
+  cv.drawImage(await mascotImage(p.me === 'M', d.label, k, 12 / s), W - 707 * s - 40, 330, 707 * s, 460);
 
   // the verdict and how far to the top
   block(cv, `Con ${p.t('le', 'i')} ${p.girls}\nsono`, 80, 400, `500 66px ${TEXT}`, 66, k.ink, 470);
-  let y = block(cv, capitalize(p.myLabel(d.label)), 74, 790, `168px ${PAINT}`, 168, k.pink, W - 120);
+  // the label on one line: the size comes down until it fits ("Malamente" is wider than "Preciosa")
+  const label = capitalize(p.myLabel(d.label));
+  let size = 168;
+  cv.font = `${size}px ${PAINT}`;
+  while (cv.measureText(label).width > W - 150 && size > 90) { size -= 4; cv.font = `${size}px ${PAINT}`; }
+  let y = block(cv, label, 74, 790 + (168 - size) * 0.7, `${size}px ${PAINT}`, size, k.pink, W - 120);
   y = block(cv, `${p.myLabel('malmostosa')} al ${Math.round(d.progress * 100)}%`, 80, y - 10, `88px ${BRUSH}`, 88, k.ink);
   y += 16;
   round(cv, 80, y, W - 160, 30, 15, k.track);
   round(cv, 80, y, (W - 160) * Math.min(1, Math.max(0.04, d.progress)), 30, 15, k.pink);
   y += 64;
 
-  // the secret, in the first person, ironic
-  const secret = d.why.length ? `Il mio segreto: ${d.why.map(firstPerson).join(' e ')}.`
-    : d.next === null ? 'Il mio segreto: nessuno, mi viene naturale.' : 'Il mio segreto: ci sto ancora lavorando.';
-  y = block(cv, secret, 80, y, `500 40px ${TEXT}`, 40, k.ink) + 40;
+  // the line under the bar, by level: ironic, in the first person
+  const [under, question] = lines(p, d);
+  y = block(cv, under, 80, y, `500 40px ${TEXT}`, 40, k.ink) + 40;
 
   // three cards: the chats per level
   const cw = (W - 160 - 2 * 24) / 3;
@@ -124,7 +147,7 @@ export async function drawRecap(p: Profile, d: RecapData, light = false): Promis
   cv.fillStyle = '#090909';
   for (const [x, yy, w, hh] of qrRects(SITE, qx, qy, q)) cv.fillRect(x, yy, w, hh);
   const tx = qx + q + 50, tw = W - 100 - tx;
-  let ty = block(cv, 'E tu quanto sei malmostosa?', tx, top + 28, `700 42px ${TEXT}`, 42, k.onBand, tw);
+  let ty = block(cv, question, tx, top + 28, `700 42px ${TEXT}`, 42, k.onBand, tw);
   ty = block(cv, 'Inquadra il codice e scoprilo con Malmostosa.', tx, ty + 8, `500 28px ${TEXT}`, 28, k.onBand, tw);
   block(cv, SITE_SHORT, tx, ty + 12, `700 22px ${TEXT}`, 22, k.onBand, tw);
   return canvas;
