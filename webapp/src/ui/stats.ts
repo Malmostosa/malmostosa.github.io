@@ -1,11 +1,13 @@
 // Port of StatsScreen.kt: "Le tue chat", the analytics.
+import * as Funnel from '../core/funnel';
 import * as Links from '../core/links';
 import type { Profile } from '../core/profile';
 import * as RedFlags from '../core/redflags';
 import * as Stats from '../core/stats';
 import { capitalize, MESI } from '../core/util';
 import type { Verdict } from '../core/verdicts';
-import { changed, counted, openContact, setLabel, setLink, setOnlyMarked, vm, zone, type Loaded } from '../state';
+import { changed, counted, openContact, setLabel, setLink, setOnlyMarked, setPeriod, vm, zone, type Loaded } from '../state';
+import { shareRecap } from './recap';
 import { aliasText, avatar, demoBanner, hairline, lineButton, mascot, panel, screenTitle } from './brand';
 import { h, n, s } from './dom';
 import { linkPicker } from './linkpicker';
@@ -40,12 +42,16 @@ export function statsScreen(l: Loaded): HTMLElement {
       h('div', { class: 'choice', role: 'radiogroup', 'aria-label': 'Quali chat' },
         ...([[false, 'Tutte le chat'], [true, `Solo segnate · ${countedN}`]] as [boolean, string][]).map(([v, label]) =>
           h('button', { type: 'button', role: 'radio', 'aria-checked': String(v === only), class: v === only ? 'on' : '', onclick: () => setOnlyMarked(v) }, label))),
-      h('div', null, lineButton(ui.whoOpen ? 'Chiudi' : 'Scegli chi conta', () => { ui.whoOpen = !ui.whoOpen; changed(); }, { active: ui.whoOpen }))),
+      // who counts, and over how long: the period also sets the steps of "Falla innamorarla" and the funnel
+      h('div', { class: 'scope-row' },
+        lineButton(ui.whoOpen ? 'Chiudi' : 'Scegli chi conta', () => { ui.whoOpen = !ui.whoOpen; changed(); }, { active: ui.whoOpen }),
+        ...PERIODS.map(([y, label]) => lineButton(label, () => setPeriod(y), { active: y === vm.period })))),
     ui.whoOpen ? panel('Chi conta nelle analytics', { note: `Sono accese le chat che sembrano con ${pf.t('una ragazza', 'un ragazzo')}, stimate da come scrivete ("sono ${pf.t('stanca', 'stanco')}", "sei ${pf.t('seria', 'serio')}") o dal nome. Spegni ${pf.t('amiche', 'amici')} e parenti, accendi chi manca.` }, whoList(l)) : null,
     panel('Messaggi al mese', { legend: true }, monthlyChart(a.monthly)),
     panel('Quando scrivi', { note: 'I tuoi messaggi per giorno e ora' }, heatmap(a.heatmap)),
     panel('Quando ti rispondono prima', { note: 'Quanto ci mettono a risponderti quando riapri tu una chat, per giorno e ora del tuo messaggio. Più intenso = più veloce' }, speedGrid(a.replySpeed)),
-    panel('Dove arrivano le chat che apri', { note: 'Chat iniziate da te, escluse le ultime 2 settimane' }, funnel(a.funnel)),
+    panel("Dalla chat all'appuntamento", { note: `Le chat che contano (${pf.girls} e quelle segnate da te) e quante passano ogni passo, fino a quelle andate bene. La percentuale è su quelle rimaste al passo prima.` },
+      girlsFunnelChart(vm.girlsFunnel)),
     panel('Chi ti cerca', { note: 'Risposte alle tue storie e reazioni ai tuoi messaggi negli ultimi 12 mesi, cose che fanno senza che tu chieda. Un like dopo cui nessuno scrive per 6 ore chiude il discorso: non conta come interesse, lo vedi a parte. In cima chi ne ha fatti di più negli ultimi 3 mesi.' }, interestList(a.interest, a.interestCount)),
     panel('Con chi parli di più', { legend: true, legendThem: 'Loro' }, topContacts(a.topContacts)),
     panel('Lasciate in sospeso', { note: "L'ultimo messaggio è tuo e nessuno ha risposto" },
@@ -69,6 +75,42 @@ function facts(a: Stats.Analytics): HTMLElement {
     [n(a.sharesSent), `reel e post che hai mandato. Ne hai ricevuti ${n(a.sharesReceived)}.`],
   ];
   return h('div', { class: 'facts' }, ...items.map(([num, text]) => h('div', { class: 'fact' }, h('p', { class: 'paint' }, num), h('p', { class: 'muted small' }, text))));
+}
+
+const PERIODS: [number | null, string][] = [[1, '1 anno'], [3, '3 anni'], [5, '5 anni'], [null, 'Tutto']];
+
+function girlsFunnelChart(steps: Funnel.FunnelStep[] | null): HTMLElement {
+  if (steps === null) return h('p', { class: 'muted small' }, 'Calcolo…');
+  const top = steps[0]?.n ?? 0;
+  if (top === 0) return h('p', { class: 'muted small' }, 'Nessuna chat che conta in questo periodo.');
+  return h('div', { class: 'stack-3' },
+    ...steps.map((st, i) => h('div', { class: 'gfunnel' },
+      h('div', { class: 'row-between' },
+        h('span', { class: 'label one-line grow' }, st.label),
+        h('span', { class: 'label' }, n(st.n)),
+        i > 0 ? h('span', { class: 'tiny pink' }, pct(steps[i - 1].n > 0 ? st.n / steps[i - 1].n : null)) : null),
+      // a funnel: each bar centred, as wide as its share of the first step
+      h('div', { class: 'gfunnel-track' }, st.n > 0
+        ? h('i', { class: i === steps.length - 1 ? 'last' : '', style: { width: `${(st.n / top) * 100}%` } })
+        : h('i', { class: 'none' })))),
+    h('p', { class: 'muted note' }, 'Proposta e sì li riconosce da parole come usciamo, ci vediamo, il tuo numero, e da un sì entro un giorno: è una stima.'));
+}
+
+/** Tips to become more malamente, from what you still do too well. Ironic on purpose: nobody should follow them. */
+function tips(overall: string, good: string[], p: Profile): string[] {
+  const top = p.myLabel('malmostosa');
+  const byHabit = good.map((r) =>
+    r.startsWith('scrivi tanto') ? `Scrivi troppo. Un vero ${top} risponde «ok» e sparisce per tre giorni.`
+    : r.startsWith('la conversazione la porti avanti tu') ? 'Porti avanti tu la conversazione. Smetti di fare domande: che si arrangi.'
+    : r.startsWith('lasci a') ? `Lasci a ${p.lei} l'ultima parola. Chiudi tu, possibilmente con un like.`
+    : r.startsWith('rispondi con frasi vere') ? "Rispondi con frasi intere. Bastano «ahah» e un'emoji a caso."
+    : r.startsWith('rispondi alle sue storie') ? `Rispondi alle sue storie. Guardale e basta, è più ${top}.`
+    : r.includes('mandi post e reel') ? `Mandi reel. Troppo interesse: rischi di sembrare simpatic${p.i('a', 'o')}.`
+    : null).filter((x): x is string => x !== null);
+  const general = overall === 'preciosa' ? `Sei ${p.myLabel('preciosa')}: tutti ti vogliono bene. Inaccettabile.`
+    : overall === 'misteriosa' ? 'Sei a metà strada: ancora qualche visualizzato senza risposta e ci sei.'
+    : `Sei ${top} doc. Ricorda: è satira, rispondi a chi ti piace.`;
+  return [...byHabit, general].slice(0, 3);
 }
 
 const GENDER: Record<string, string> = { f: 'ragazza', m: 'ragazzo' };
@@ -194,17 +236,6 @@ function speedGrid(rs: Stats.ReplySpeed): HTMLElement {
   return h('div', null, grid, caption);
 }
 
-function funnel(f: Stats.Funnel): HTMLElement {
-  const steps: [string, number][] = [['Hai scritto tu', f.opened], ['Ha risposto', f.replied], ['20+ messaggi', f.talked], ['Vedersi (stima)', f.date]];
-  return h('div', { class: 'stack-3' },
-    ...steps.map(([label, v], i) => h('div', { class: 'bar-row' },
-      h('span', { class: 'label one-line bar-label' }, label),
-      h('span', { class: 'bar' }, h('i', { class: 'me', style: { width: `${f.opened > 0 ? (v / f.opened) * 100 : 0}%` } })),
-      h('span', { class: 'bar-value' }, h('b', null, n(v)), i > 0 ? h('small', { class: 'muted' }, pct(steps[i - 1][1] > 0 ? v / steps[i - 1][1] : null)) : null))),
-    h('p', { class: 'muted note' }, (f.theyOpened > 0 ? `Altre ${n(f.theyOpened)} chat le hanno aperte loro. ` : '') +
-      '"Vedersi" cerca parole come caffè, usciamo, ci vediamo, numero nei primi messaggi: è approssimativo.'));
-}
-
 const TREND: Record<string, string> = { up: 'in crescita', down: 'in calo', flat: 'stabile' };
 
 function interestList(list: Stats.Interest[], total: number): HTMLElement {
@@ -258,11 +289,17 @@ function malamentePanel(verdicts: Verdict[]): HTMLElement {
   if (!judged.length) return h('p', { class: 'muted small' }, 'Ancora troppo pochi messaggi per giudicarti.');
   const count = (k: string) => judged.filter((v) => v.meLabel === k).length;
   const mal = count('malmostosa'), mis = count('misteriosa'), pre = count('preciosa');
-  const overall = mal > Math.max(mis, pre) ? 'malmostosa' : pre > Math.max(mis, mal) ? 'preciosa' : 'misteriosa';
+  const overall = Funnel.overall(mal, mis, pre);
   const bad = judged.filter((v) => v.meLabel === 'malmostosa');
   const why = new Map<string, number>();
   for (const v of bad) for (const r of v.meReasons) why.set(r, (why.get(r) ?? 0) + 1);
   const top = [...why].sort((a, b) => b[1] - a[1]).slice(0, 2).map((e) => e[0]);
+  const nx = Funnel.next(mal, mis, pre);
+  // the label you get, and how far you are from the top: malamente (or malmostosa) is the goal here
+  const goodCount = new Map<string, number>();
+  for (const v of judged) if (v.meLabel !== 'malmostosa') for (const r of v.meReasons) goodCount.set(r, (goodCount.get(r) ?? 0) + 1);
+  const good = [...goodCount].sort((x, y) => y[1] - x[1]).slice(0, 2).map((e) => e[0]);
+  const topLabel = pf.myLabel('malmostosa');
   const order: Record<string, number> = { preciosa: 0, misteriosa: 1, malmostosa: 2 };
   const list = [...bad].sort((a, b) => order[a.label] - order[b.label] || b.last - a.last);
   return h('div', null,
@@ -272,6 +309,20 @@ function malamentePanel(verdicts: Verdict[]): HTMLElement {
         h('p', { class: 'title pink' }, capitalize(pf.myLabel(overall))),
         h('p', { class: 'small' }, `${capitalize(pf.myLabel('malmostosa'))} con ${n(mal)}, ${pf.myLabel('misteriosa')} con ${n(mis)}, ${pf.myLabel('preciosa')} con ${n(pre)}.`),
         top.length ? h('p', { class: 'muted small' }, `Quando sei ${pf.myLabel('malmostosa')}: ${top.join(', ')}.`) : null)),
+    h('div', { class: 'level' },
+      h('div', { class: 'row-between' },
+        h('span', { class: 'muted small' }, 'La tua etichetta'),
+        h('span', { class: 'pill' }, capitalize(pf.myLabel(overall)))),
+      h('div', { class: 'row-between gap-top' },
+        h('span', { class: 'label' }, `Quanto sei ${topLabel}`),
+        h('span', { class: 'label pink' }, `${Math.round(nx.progress * 100)}%`)),
+      h('div', { class: 'level-track', role: 'progressbar', 'aria-label': `Quanto sei ${topLabel}`, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(nx.progress * 100)) },
+        h('i', { style: { width: `${Math.min(1, Math.max(0.03, nx.progress)) * 100}%` } })),
+      h('p', { class: 'muted small' }, nx.label
+        ? `Prossima tappa: ${pf.myLabel(nx.label)}. Ti ${nx.chats === 1 ? 'manca una chat' : `mancano ${n(nx.chats)} chat`} da trattare peggio.`
+        : `Sei ${topLabel} a tutti gli effetti. Missione compiuta.`),
+      ...tips(overall, good, pf).map((t) => h('p', { class: 'small pink' }, `· ${t}`)),
+      h('div', null, lineButton('Condividi il recap', () => void shareRecap(pf, { label: overall, mal, mis, pre, why: top, next: nx.label, progress: nx.progress })))),
     bad.length ? h('p', { class: 'label gap-top' }, pf.i('Con chi sei malmostosa', `${pf.t('Le', 'Li')} tratti malamente`)) : null,
     ...(ui.badAll ? list : list.slice(0, 6)).map((v, i) => [i > 0 ? hairline() : null, h('div', { class: 'list-row' }, avatar(v.name),
       h('div', { class: 'grow' },

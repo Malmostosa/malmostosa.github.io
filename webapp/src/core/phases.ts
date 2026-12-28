@@ -39,10 +39,27 @@ const NO = rx("\\b(non posso|non riesco|purtroppo|magari un'?altra volta|sono im
 const text = (m: Msg) => (m.text && m.text.trim() && !SYSTEM.test(m.text) ? m.text : null);
 const proposal = (m: Msg) => { const t = m.mine ? text(m) : null; return t !== null && PROPOSE.test(t); };
 
+/** A proposal to meet, by either side ("usciamo", "ci vediamo", "il tuo numero"). */
+export function proposes(m: Msg): boolean {
+  const t = text(m);
+  return t !== null && PROPOSE.test(t);
+}
+
+/** My proposal to meet that got a yes: her first three messages within a day hold a yes and no refusal. */
+export function accepted(ms: Msg[]): boolean {
+  return ms.some((m, i) => {
+    if (!proposal(m)) return false;
+    const a = ms.slice(i + 1).filter((x) => !x.mine && x.ts - m.ts <= DAY).slice(0, 3);
+    return a.some((x) => { const t = text(x); return t !== null && YES.test(t); }) && !NO.test(a.map(text).filter((t): t is string => t !== null).join(' '));
+  });
+}
+
 interface Early { dev: boolean; story: boolean; firstReplyMin: number | null; herQ: number; interview: number; herShare: number; herReopens: boolean }
 
-export function compute(data: ExportData, ids: Set<string>, verdicts: Verdict[], exportEndMs: number, p: Profile = Profile.DEFAULT): PhasesResult {
-  const since = exportEndMs - YEARS * 365 * DAY;
+/** years: how far back from the end of the export (null = everything). */
+export function compute(data: ExportData, ids: Set<string>, verdicts: Verdict[], exportEndMs: number, p: Profile = Profile.DEFAULT,
+  years: number | null = YEARS): PhasesResult {
+  const since = years !== null ? exportEndMs - years * 365 * DAY : -Infinity;
   const label = new Map(verdicts.map((v) => [v.id, v.label]));
   const ex = new Map<Phase, Example[]>(PHASES.map((ph) => [ph, []]));
   const early: Early[] = [];
