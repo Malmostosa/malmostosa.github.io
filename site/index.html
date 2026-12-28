@@ -59,6 +59,57 @@
   .device > img { display: block; width: 100%; height: auto; }
   .mascot { margin: 0; }
   /* the malmostosa herself, traced from the embroidered patch: pink line, knocked out of the ground */
+  /* the live demo: the app's own pieces, drawn as the app draws them */
+  #prova[data-pf="m"] [data-f-only], #prova[data-pf="f"] [data-m-only] { display: none; }
+  #prova .seg { display: inline-flex; flex-direction: row; flex-wrap: nowrap; white-space: nowrap; align-self: end; gap: 4px; padding: 4px; border-radius: 12px; background: var(--g-alt, #1b181a); }
+  .seg button { font: 500 15px/1 var(--font-text); color: var(--muted); background: none; border: 0; border-radius: 9px; padding: 0 16px; min-height: 44px; cursor: pointer; }
+  .seg button[aria-checked="true"] { background: var(--p-accent); color: var(--p-accent-ink); }
+  .seg--small { margin-bottom: var(--s-4); }
+  #prova { --live-pink: #ff3d8f; }
+  .live h3 { margin-bottom: var(--s-4); font-family: var(--font-display); font-weight: var(--display-weight); }
+  .mm { display: flex; gap: var(--s-4); align-items: flex-end; width: 100%; text-align: left; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit; }
+  .mm__face { width: 88px; height: auto; flex: none; }
+  .mm__body { display: grid; gap: 4px; flex: 1; }
+  .mm__head { display: flex; align-items: baseline; gap: 10px; }
+  .mm__n { font: 400 44px/1 "Malm Paint", var(--font-display); color: var(--live-pink); }
+  .mm__label { font: 400 30px/1 var(--font-display); flex: 1; }
+  .mm__open { font-size: 13px; color: var(--muted); }
+  .mm__note { color: var(--muted); }
+  .mm__sum { color: var(--live-pink); font-size: 14px; }
+  .mm--next { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid color-mix(in oklab, var(--p-ink) 12%, transparent); }
+  .mm__row { display: flex; gap: var(--s-3); align-items: center; padding-top: var(--s-4); }
+  .mm__row > span:nth-child(2) { flex: 1; }
+  .av { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--p-accent); display: grid; place-items: center; color: var(--live-pink); font-weight: 500; flex: none; }
+  .pills { display: flex; gap: 4px; }
+  .pill { font: 500 13px/1 var(--font-text); font-style: normal; padding: 6px 10px; border-radius: 99px; background: var(--g-alt, #1b181a); color: var(--muted); }
+  .pill--on { background: color-mix(in oklab, var(--p-accent) 22%, transparent); color: var(--live-pink); }
+  .fn { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+  .fn li { display: grid; grid-template-columns: 1fr auto; row-gap: 6px; }
+  .fn b { font-weight: 500; } .fn em { font-style: normal; color: var(--live-pink); font-size: 13px; margin-left: 6px; }
+  .fn i { grid-column: 1 / -1; justify-self: center; height: 14px; border-radius: 4px; width: calc(var(--w) * 100%); background: color-mix(in oklab, var(--p-accent) 70%, var(--p-bg)); transition: width .6s ease; }
+  .fn .fn__last i { background: var(--p-accent); }
+  .lv__row { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--s-3); }
+  .lv__pill { background: var(--p-accent); color: var(--p-accent-ink); font-weight: 500; padding: 6px 14px; border-radius: 99px; }
+  .lv__pct { color: var(--live-pink); }
+  .lv__bar { height: 12px; border-radius: 6px; background: var(--g-alt, #1b181a); margin-bottom: var(--s-3); overflow: hidden; }
+  .lv__bar i { display: block; height: 100%; width: 50%; border-radius: 6px; background: var(--p-accent); transition: width .6s ease; }
+  #prova[data-pf="f"] .lv__bar i { width: 67%; }
+  .lv__tip { color: var(--live-pink); margin-top: var(--s-3); }
+  .lv__face { display: flex; justify-content: center; margin-top: var(--s-4); }
+  .lv__face img { height: 230px; width: auto; }
+  @media (max-width: 1279px) and (min-width: 1024px) { .mm--next, #mm-list-2, #mm-list-3, .lv__face { display: none; } #prova .rc img { width: 190px; } .fn { gap: var(--s-2); } .fn i { height: 10px; } .mm__note { display: none; } }
+  @media (max-width: 1279px) { .lv__face img { height: 150px; } .rc img { width: 240px; } }
+  @media (max-width: 639px) { .lv__face, .mm--next, #mm-list-2, #mm-list-3 { display: none; } }
+  .rc { display: grid; justify-items: center; }
+  .rc img { grid-area: 1 / 1; width: min(100%, 300px); height: auto; border-radius: 16px; opacity: 0; transition: opacity .3s ease; }
+  #prova[data-pf="m"][data-bg="dark"] [data-rc="m-dark"], #prova[data-pf="m"][data-bg="light"] [data-rc="m-light"],
+  #prova[data-pf="f"][data-bg="dark"] [data-rc="f-dark"], #prova[data-pf="f"][data-bg="light"] [data-rc="f-light"] { opacity: 1; }
+  @media (max-width: 639px) {
+    .mm__label { font-size: 22px; } .mm__n { font-size: 36px; }
+    .rc img { width: 140px; } .live h3 { margin-bottom: var(--s-3); } .seg--small { margin-bottom: var(--s-3); } .mm__face { width: 56px; } #prova .seg button { padding: 0 10px; font-size: 14px; }
+    .fn { gap: var(--s-2); } .fn i { height: 10px; } .mm__note, .lv__next { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .fn i, .lv__bar i, .rc img { transition: none; } }
   #perche .mascot { display: flex; justify-content: center; }
   #perche .mascot img { display: block; height: min(620px, 64svh); width: auto; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); align-items: start; }
@@ -110,6 +161,7 @@
           </div>
         </div>
       </div>
+      <div class="nav__item"><a class="nav__link" href="#prova">Provalo</a></div>
       <div class="nav__item"><a class="nav__link" href="#specchio">Specchio</a></div>
       <div class="nav__item"><a class="nav__link" href="#privacy">Privacy</a></div>
       <div class="nav__item"><a class="nav__link" href="#domande">Domande</a></div>
@@ -187,6 +239,93 @@
         <p class="app-readme"><a class="link" href="https://github.com/davide-santaniello-eng/Malmostosa#cosa-fa">Leggi le schede nel README</a></p>
       </div>
       <div class="mo-pc__visuals frame"></div>
+    </div>
+  </section>
+
+  <!-- live: the app's own elements rebuilt in HTML with the demo export's numbers; one switch says who you are -->
+  <section class="section g2" id="prova" data-pf="m" data-bg="dark" aria-labelledby="prova-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head section-head--split">
+          <h2 id="prova-h">Il Malmostometro dal vivo</h2>
+          <div class="seg" role="radiogroup" aria-label="Chi sei">
+            <button type="button" role="radio" aria-checked="true" data-set-pf="m">Sono un ragazzo</button>
+            <button type="button" role="radio" aria-checked="false" data-set-pf="f">Sono una ragazza</button>
+          </div>
+        </div>
+        <div class="grid grid--top">
+          <article class="card live span-6">
+            <h3>Dà un voto a ogni chat</h3>
+            <button type="button" class="mm" aria-expanded="true" aria-controls="mm-list" data-toggle-open>
+              <img class="mm__face" src="img/malmostosa.svg" alt="" width="747" height="992" data-f-only>
+              <img class="mm__face" src="img/malamente.svg" alt="" width="747" height="992" data-m-only>
+              <span class="mm__body">
+                <span class="mm__head"><b class="mm__n">1</b> <span class="mm__label"><span data-m-only>malmostose</span><span data-f-only>malamente</span></span><span class="mm__open">Chiudi</span></span>
+                <span class="mm__note"><span data-m-only>Chiuse</span><span data-f-only>Chiusi</span> in chat: scrivono poco, lasciano fare tutto a te.</span>
+                <span class="mm__sum"><span data-m-only>in media lei 0</span><span data-f-only>in media lui 0</span>, tu 67 · 43 messaggi</span>
+              </span>
+            </button>
+            <div class="mm__list" id="mm-list">
+              <div class="mm__row"><span class="av"><span data-m-only>C</span><span data-f-only>L</span></span><span><b><span data-m-only>Chiara</span><span data-f-only>Luca</span></b><br><span class="muted">Scrive poco · la conversazione la porti avanti tu</span></span><span class="pills"><i class="pill pill--on"><span data-m-only>lei</span><span data-f-only>lui</span> 0</i><i class="pill">tu 67</i></span></div>
+            </div>
+            <button type="button" class="mm mm--next" aria-expanded="false" aria-controls="mm-list-2" data-toggle-open>
+              <span class="mm__body">
+                <span class="mm__head"><b class="mm__n">1</b> <span class="mm__label"><span data-m-only>preciose</span><span data-f-only>preciosi</span></span><span class="mm__open">Apri</span></span>
+                <span class="mm__sum"><span data-m-only>in media lei 100</span><span data-f-only>in media lui 100</span>, tu 67 · 193 messaggi</span>
+              </span>
+            </button>
+            <div class="mm__list" id="mm-list-2" hidden>
+              <div class="mm__row"><span class="av">AF</span><span><b>Ale Ferri</b><br><span class="muted">Scrive tanto · la conversazione la porta avanti <span data-m-only>lei</span><span data-f-only>lui</span></span></span><span class="pills"><i class="pill pill--on"><span data-m-only>lei</span><span data-f-only>lui</span> 100</i><i class="pill">tu 67</i></span></div>
+            </div>
+            <button type="button" class="mm mm--next" aria-expanded="false" aria-controls="mm-list-3" data-toggle-open>
+              <span class="mm__body">
+                <span class="mm__head"><b class="mm__n">7</b> <span class="mm__label"><span data-m-only>misteriose</span><span data-f-only>misteriosi</span></span><span class="mm__open">Apri</span></span>
+                <span class="mm__sum"><span data-m-only>in media lei 50</span><span data-f-only>in media lui 50</span>, tu 67 · 224 messaggi</span>
+              </span>
+            </button>
+            <div class="mm__list" id="mm-list-3" hidden>
+              <div class="mm__row"><span class="av">G</span><span><b>Giulia R.</b><br><span class="muted">Segnali misti, o troppo pochi messaggi per dire</span></span><span class="pills"><i class="pill pill--on"><span data-m-only>lei</span><span data-f-only>lui</span> 67</i><i class="pill">tu 67</i></span></div>
+            </div>
+          </article>
+          <article class="card live span-6">
+            <h3>Conta chi arriva all'appuntamento</h3>
+            <ol class="fn" role="img" aria-label="Funnel con i dati di esempio: 9 chat, 6 con risposta, 4 oltre i 20 messaggi, 4 in cui ti ha cercato, 4 con una proposta, 2 con un sì">
+              <li style="--w:1"><span><span data-m-only>Chat con ragazze</span><span data-f-only>Chat con ragazzi</span></span><b>9</b><i></i></li>
+              <li style="--w:.67"><span><span data-m-only>Lei</span><span data-f-only>Lui</span> ha risposto</span><b>6 <em>67%</em></b><i></i></li>
+              <li style="--w:.44"><span>20+ messaggi</span><b>4 <em>67%</em></b><i></i></li>
+              <li style="--w:.44"><span>Ti ha cercato <span data-m-only>lei</span><span data-f-only>lui</span></span><b>4 <em>100%</em></b><i></i></li>
+              <li style="--w:.44"><span>Proposta di vedersi</span><b>4 <em>100%</em></b><i></i></li>
+              <li style="--w:.22" class="fn__last"><span>Ha detto sì</span><b>2 <em>50%</em></b><i></i></li>
+            </ol>
+          </article>
+        </div>
+      </div>
+      <div class="grid grid--top">
+        <article class="card live span-6">
+          <h3>Ti dice quanto sei <span data-m-only>malamente</span><span data-f-only>malmostosa</span></h3>
+          <div class="lv" role="img" aria-label="Etichetta Misterioso, barra al 50 per cento verso malamente">
+          <div class="lv__row"><span class="muted">La tua etichetta</span><span class="lv__pill"><span data-m-only>Misterioso</span><span data-f-only>Misteriosa</span></span></div>
+          <div class="lv__row"><b>Quanto sei <span data-m-only>malamente</span><span data-f-only>malmostosa</span></b><b class="lv__pct"><span data-m-only>50%</span><span data-f-only>67%</span></b></div>
+          <div class="lv__bar"><i></i></div>
+          </div>
+          <p class="muted lv__next">Prossima tappa: <span data-m-only>malamente. Ti mancano 3 chat</span><span data-f-only>malmostosa. Ti manca una chat</span> da trattare peggio.</p>
+          <div class="lv__face"><img src="img/malamente.svg" alt="" width="747" height="992" loading="lazy" data-m-only><img src="img/malmostosa.svg" alt="" width="747" height="992" loading="lazy" data-f-only></div>
+          <p class="lv__tip"><span data-m-only>Scrivi troppo. Un vero malamente risponde «ok» e sparisce per tre giorni.</span><span data-f-only>Mandi reel. Troppo interesse: rischi di sembrare simpatica.</span></p>
+        </article>
+        <article class="card live span-6">
+          <h3>Crea il recap da condividere</h3>
+          <div class="seg seg--small" role="radiogroup" aria-label="Sfondo del recap">
+            <button type="button" role="radio" aria-checked="true" data-set-bg="dark">Sfondo nero</button>
+            <button type="button" role="radio" aria-checked="false" data-set-bg="light">Sfondo bianco</button>
+          </div>
+          <div class="rc">
+            <img src="img/recap_lui_top.webp" alt="Il recap di un ragazzo: Malamente al 92%, su sfondo nero" width="540" height="960" loading="lazy" data-rc="m-dark">
+            <img src="img/recap_lui_chiaro_top.webp" alt="Il recap di un ragazzo su sfondo bianco" width="540" height="960" loading="lazy" data-rc="m-light">
+            <img src="img/recap_lei_top.webp" alt="Il recap di una ragazza: Malmostosa al 92%, su sfondo nero" width="540" height="960" loading="lazy" data-rc="f-dark">
+            <img src="img/recap_lei_chiaro_top.webp" alt="Il recap di una ragazza su sfondo bianco" width="540" height="960" loading="lazy" data-rc="f-light">
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -275,6 +414,24 @@
   </div>
 </footer>
 
+<script>
+  // the live demo's two switches and the Malmostometro group that opens, as in the app
+  (() => {
+    const box = document.getElementById('prova');
+    if (!box) return;
+    const pick = (attr, key) => box.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener('click', () => {
+      box.dataset[key] = b.getAttribute(attr);
+      box.querySelectorAll(`[${attr}]`).forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    }));
+    pick('data-set-pf', 'pf'); pick('data-set-bg', 'bg');
+    box.querySelectorAll('[data-toggle-open]').forEach(b => b.addEventListener('click', () => {
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open));
+      b.querySelector('.mm__open').textContent = open ? 'Chiudi' : 'Apri';
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+    }));
+  })();
+</script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>

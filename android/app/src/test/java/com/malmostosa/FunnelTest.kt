@@ -66,8 +66,8 @@ class FunnelTest {
         for ((name, p, light) in listOf(Triple("recap_lui", Profile.DEFAULT, false), Triple("recap_lei", Profile(Sex.F, Sex.M), false),
                 Triple("recap_lui_chiaro", Profile.DEFAULT, true), Triple("recap_lei_chiaro", Profile(Sex.F, Sex.M), true))) {
             val bmp = Recap.draw(ctx, p, Recap.Data("misteriosa", 2, 4, 2, listOf("scrivi poco", "chiudi tu le conversazioni"), "malmostosa", 0.5f), light)
-            if (!light) for ((lv, data) in listOf("top" to Recap.Data("malmostosa", 5, 1, 0, emptyList(), null, 0.92f), "basso" to Recap.Data("preciosa", 0, 1, 5, emptyList(), "misteriosa", 0.08f))) {
-                File("build/screenshots/${name}_$lv.png").outputStream().use { Recap.draw(ctx, p, data).compress(Bitmap.CompressFormat.PNG, 100, it) }
+            for ((lv, data) in listOf("top" to Recap.Data("malmostosa", 5, 1, 0, emptyList(), null, 0.92f), "basso" to Recap.Data("preciosa", 0, 1, 5, emptyList(), "misteriosa", 0.08f))) {
+                File("build/screenshots/${name}_$lv.png").outputStream().use { Recap.draw(ctx, p, data, light).compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
             assertEquals(1080, bmp.width); assertEquals(1920, bmp.height)
             // the QR code on it opens the site
