@@ -64,7 +64,7 @@ export function loveScreen(l: Loaded): HTMLElement {
   const out: Child[] = [l.demo ? demoBanner() : null,
     h('div', { class: 'group-head' }, mascot('PRECIOSA', 'mascot-love'),
       h('div', null, h('h1', { class: 'title-2' }, pf.love),
-        h('p', { class: 'muted small' }, `Le chat che negli ultimi ${Phases.YEARS} anni sono andate avanti, fase per fase. Tocca una fase per aprirla.`))),
+        h('p', { class: 'muted small' }, `Le chat che ${vm.period === null ? 'da sempre' : vm.period === 1 ? "nell'ultimo anno" : `negli ultimi ${vm.period} anni`} sono andate avanti, fase per fase. Tocca una fase per aprirla.`))),
     copied ? h('p', { class: 'tiny pink' }, `Copiata: «${copied.slice(0, 40)}»`) : null];
 
   const end = Stats.exportEnd(l.data, now);

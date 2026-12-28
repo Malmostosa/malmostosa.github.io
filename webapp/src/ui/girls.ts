@@ -24,6 +24,21 @@ export const monthYear = (ts: number) => { const d = zoned(ts, zone); return `${
 export const dayMonthYear = (ts: number) => { const d = zoned(ts, zone); return `${d.day} ${MESI[d.month - 1]} ${d.year}`; };
 
 let showFew = false;
+const openGroups = new Set<string>();
+
+/** A group's totals in one line: how much they write on average against you, and how many messages in all. */
+function summary(vs: Verdict[], p: Profile): string | null {
+  if (!vs.length) return null;
+  const scored = vs.filter((v) => v.her !== null);
+  const parts = [`${vs.reduce((a, v) => a + v.messages, 0)} messaggi`];
+  if (scored.length) {
+    const her = Math.trunc(scored.reduce((a, v) => a + v.her!, 0) / scored.length), me = Math.trunc(scored.reduce((a, v) => a + (v.me ?? 0), 0) / scored.length);
+    parts.unshift(`in media ${p.lei} ${her}, tu ${me}`);
+  }
+  const flagged = vs.filter((v) => v.flags.length).length;
+  if (flagged > 0) parts.push(`${flagged} con red flag`);
+  return parts.join(' · ');
+}
 
 /** One chat with its label: her index and mine, the reasons, red flags. */
 export function verdictRow(v: Verdict, extra: string | null = null, reasons = true): HTMLElement {
@@ -54,12 +69,16 @@ function chasing(l: Loaded, id: string, p: Profile): string | null {
   return o.chasing ? `${p.la} insegui: ${o.storyLikes + o.stickers} tuoi like e risposte alle sue storie, ${p.lei} 0 alle tue` : null;
 }
 
-function groupHeader(g: Group, n: number): HTMLElement {
-  return h('div', { class: 'group-head' },
+/** Closed: the group's totals only; a tap opens the chats. */
+function groupHeader(g: Group, n: number, open: boolean, sum: string | null): HTMLElement {
+  return h('button', { type: 'button', class: 'group-head toggle', 'aria-expanded': String(open),
+    onclick: () => { if (open) openGroups.delete(g.label); else openGroups.add(g.label); changed(); } },
     mascot(g.mood, 'mascot-group'),
-    h('div', null,
-      h('div', { class: 'count-line' }, h('span', { class: 'paint big' }, String(n)), h('span', { class: 'brush' }, g.title.toLowerCase())),
-      h('p', { class: 'muted small' }, g.note)));
+    h('span', { class: 'grow block' },
+      h('span', { class: 'count-line' }, h('span', { class: 'paint big' }, String(n)), h('span', { class: 'brush' }, g.title.toLowerCase()),
+        h('span', { class: 'tiny muted open-label' }, open ? 'Chiudi' : 'Apri')),
+      h('span', { class: 'muted small block' }, g.note),
+      sum ? h('span', { class: 'note pink block' }, sum) : null));
 }
 
 export function girlsScreen(l: Loaded): HTMLElement {
@@ -72,13 +91,15 @@ export function girlsScreen(l: Loaded): HTMLElement {
     const inGroup = list.filter((v) => v.label === g.label);
     const judged = inGroup.filter((v) => v.her !== null).sort((a, b) => Number(a.source !== 'recenti') - Number(b.source !== 'recenti') || (b.her ?? 0) - (a.her ?? 0));
     const few = inGroup.filter((v) => v.her === null);
+    const isOpen = openGroups.has(g.label);
     out.push(h('section', { class: 'group' },
-      groupHeader(g, judged.length + few.length),
-      !judged.length && !few.length ? h('p', { class: 'muted small' }, `${pf.t('Nessuna', 'Nessuno')}, per ora.`) : null,
-      ...judged.map((v) => verdictRow(v, chasing(l, v.id, pf))),
-      few.length ? lineButton(showFew ? `Nascondi ${pf.t('le', 'i')} ${few.length} con pochi messaggi` : `Mostra ${pf.t('le', 'i')} ${few.length} con pochi messaggi`,
-        () => { showFew = !showFew; changed(); }, { cls: 'few' }) : null,
-      ...(showFew ? few.map((v) => verdictRow(v)) : [])));
+      groupHeader(g, judged.length + few.length, isOpen, summary(inGroup, pf)),
+      ...(!isOpen ? [] : [
+        !judged.length && !few.length ? h('p', { class: 'muted small' }, `${pf.t('Nessuna', 'Nessuno')}, per ora.`) : null,
+        ...judged.map((v) => verdictRow(v, chasing(l, v.id, pf))),
+        few.length ? lineButton(showFew ? `Nascondi ${pf.t('le', 'i')} ${few.length} con pochi messaggi` : `Mostra ${pf.t('le', 'i')} ${few.length} con pochi messaggi`,
+          () => { showFew = !showFew; changed(); }, { cls: 'few' }) : null,
+        ...(showFew ? few.map((v) => verdictRow(v)) : [])])));
   }
   // chances lost and dropped: need each chat linked to its account, and the follower lists
   const noFollowData = l.data.followers.size === 0 && l.data.following.size === 0;

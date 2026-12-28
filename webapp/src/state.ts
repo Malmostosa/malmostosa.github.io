@@ -1,6 +1,7 @@
 // Port of AppViewModel.kt: what the screens show, computed once per import, and the owner's choices.
 import demoUrl from '../../android/app/src/main/assets/demo_export.zip?url';
 import { Builder, wanted } from './core/export';
+import * as Funnel from './core/funnel';
 import * as Gender from './core/gender';
 import * as Links from './core/links';
 import * as Merge from './core/merge';
@@ -56,6 +57,10 @@ export const vm = {
   links: new Map<string, string>(),
   verdicts: null as Verdicts.Verdict[] | null,
   phases: null as Phases.PhasesResult | null,
+  /** From the chats that count to the ones that went well, step by step (Analytics). */
+  girlsFunnel: null as Funnel.FunnelStep[] | null,
+  /** How many years back from the end of the export the analytics, the steps and the funnel count; null = all. */
+  period: ((y: number) => (y > 0 ? y : null))(pref<number>('period', Phases.YEARS)),
   markedAnalytics: null as Stats.Analytics | null,
   tab: 'REPLY' as Tab,
   settings: false,
@@ -71,6 +76,20 @@ export function counted(l: Loaded, id: string): boolean {
   return vm.labels.get(id) ?? l.gender.get(id)?.guess === vm.profile.genderKey;
 }
 
+function sinceOf(end: number): number | null {
+  return vm.period === null ? null : end - vm.period * 365 * 86_400_000;
+}
+
+/** Only the messages (and likes) inside the period; chats left empty drop out. */
+function windowed(d: ExportData, end: number): ExportData {
+  const since = sinceOf(end);
+  if (since === null) return d;
+  return { ...d, chats: d.chats.flatMap((c) => {
+    const ms = c.messages.filter((m) => m.ts >= since);
+    return ms.length ? [{ ...c, messages: ms, likes: c.likes.filter((t) => t >= since) }] : [];
+  }) };
+}
+
 function compute(d: ExportData, demo: boolean): Loaded {
   const now = Date.now();
   const end = Stats.exportEnd(d, now);
@@ -78,7 +97,7 @@ function compute(d: ExportData, demo: boolean): Loaded {
     demo, data: d,
     contacts: Stats.contacts(d, now, end),
     lastTs: new Map(d.chats.map((c) => [c.id, c.messages[c.messages.length - 1].ts])),
-    analytics: Stats.analytics(d, zone, now, end, vm.profile),
+    analytics: Stats.analytics(windowed(d, end), zone, now, end, vm.profile),
     gender: new Map(d.chats.map((c) => [c.id, Gender.guess(c)])),
     malmostose: Stats.malmostose(d, now),
     changes: Merge.changes(d),
@@ -94,9 +113,10 @@ function refreshDerived() {
   const now = Date.now();
   const end = Stats.exportEnd(l.data, now);
   vm.verdicts = Verdicts.compute(l.data, ids, end, vm.profile);
-  vm.phases = Phases.compute(l.data, ids, vm.verdicts, end, vm.profile);
+  vm.phases = Phases.compute(l.data, ids, vm.verdicts, end, vm.profile, vm.period);
+  vm.girlsFunnel = Funnel.girlsFunnel(l.data, ids, sinceOf(end), vm.profile);
   vm.links = new Map([...Links.automatic(l.data, l.data.chats.map((c) => c.id)), ...vm.manualLinks].filter(([, u]) => u !== ''));
-  vm.markedAnalytics = vm.onlyMarked ? Stats.analytics({ ...l.data, chats: l.data.chats.filter((c) => ids.has(c.id)) }, zone, now, end, vm.profile) : null;
+  vm.markedAnalytics = vm.onlyMarked ? Stats.analytics(windowed({ ...l.data, chats: l.data.chats.filter((c) => ids.has(c.id)) }, end), zone, now, end, vm.profile) : null;
 }
 
 function setLoaded(d: ExportData, demo: boolean) {
@@ -184,6 +204,14 @@ export function setLink(id: string, username: string | null) {
   if (username === null) vm.manualLinks.delete(id); else vm.manualLinks.set(id, username);
   setPref('links', Object.fromEntries(vm.manualLinks));
   refreshDerived();
+  changed();
+}
+
+export function setPeriod(years: number | null) {
+  if (years === vm.period) return;
+  vm.period = years;
+  setPref('period', years ?? 0);
+  if (vm.loaded) setLoaded(vm.loaded.data, vm.loaded.demo);
   changed();
 }
 
