@@ -49,12 +49,32 @@ class FunnelTest {
         assertEquals(0.5f, MyLevel.next(2, 4, 2).progress, 0.001f)   // (2 + 4/2) / 8
     }
 
+    @Test fun recap_phrases_follow_the_level() {
+        val boy = Profile.DEFAULT; val girl = Profile(Sex.F, Sex.M)
+        fun d(label: String) = Recap.Data(label, 0, 0, 0, emptyList(), null, 0f)
+        assertEquals("♪ \u201CBello e impossibile\u201D." to "Riesci a fare peggio di me?", Recap.lines(boy, d("malmostosa")))
+        assertEquals("♪ \u201CPazza\u201D, e pure peligrosa.", Recap.lines(girl, d("malmostosa")).first)
+        assertEquals("Gli occhi, chico. Non mentono mai.", Recap.lines(boy, d("misteriosa")).first)
+        assertEquals("Metà angelo, metà visualizzato.", Recap.lines(girl, d("misteriosa")).first)
+        assertEquals("Wifey material: non prenderla per sottona.", Recap.lines(girl, d("preciosa")).first)
+        assertEquals("Scommetti che sei più malmostosa di me?", Recap.lines(girl, d("preciosa")).second)
+    }
+
     /** Draws the shareable recap for both profiles, to look at (build/screenshots). */
     @Test fun recap_draws_for_boys_and_girls() {
         val ctx = RuntimeEnvironment.getApplication()
-        for ((name, p) in listOf("recap_lui" to Profile.DEFAULT, "recap_lei" to Profile(Sex.F, Sex.M))) {
-            val bmp = Recap.draw(ctx, p, Recap.Data("malmostosa", 4, 3, 1, listOf("scrivi poco", "chiudi tu le conversazioni"), "misteriosa", 0.75f))
+        for ((name, p, light) in listOf(Triple("recap_lui", Profile.DEFAULT, false), Triple("recap_lei", Profile(Sex.F, Sex.M), false),
+                Triple("recap_lui_chiaro", Profile.DEFAULT, true), Triple("recap_lei_chiaro", Profile(Sex.F, Sex.M), true))) {
+            val bmp = Recap.draw(ctx, p, Recap.Data("misteriosa", 2, 4, 2, listOf("scrivi poco", "chiudi tu le conversazioni"), "malmostosa", 0.5f), light)
+            if (!light) for ((lv, data) in listOf("top" to Recap.Data("malmostosa", 5, 1, 0, emptyList(), null, 0.92f), "basso" to Recap.Data("preciosa", 0, 1, 5, emptyList(), "misteriosa", 0.08f))) {
+                File("build/screenshots/${name}_$lv.png").outputStream().use { Recap.draw(ctx, p, data).compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
             assertEquals(1080, bmp.width); assertEquals(1920, bmp.height)
+            // the QR code on it opens the site
+            val px = IntArray(bmp.width * bmp.height).also { bmp.getPixels(it, 0, bmp.width, 0, 0, bmp.width, bmp.height) }
+            val read = com.google.zxing.MultiFormatReader().decode(com.google.zxing.BinaryBitmap(com.google.zxing.common.HybridBinarizer(
+                com.google.zxing.RGBLuminanceSource(bmp.width, bmp.height, px))))
+            assertEquals(Recap.SITE, read.text)
             File("build/screenshots").mkdirs()
             File("build/screenshots/$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }

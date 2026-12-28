@@ -2,6 +2,8 @@ package com.malmostosa.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -614,9 +616,9 @@ private fun MalamentePanel(verdicts: List<Verdicts.Verdict>, onOpen: (String) ->
         ?: "Sei ${top} a tutti gli effetti. Missione compiuta.", style = Type.small.copy(color = c.ink2))
     tips(overall, good, pf).forEach { Gap(Space.s1); Text("· $it", style = Type.small.copy(color = c.pinkInk)) }
     Gap(Space.s3)
-    LineButton("Condividi il recap") {
-        Recap.share(ctx, pf, Recap.Data(overall, mal, mis, pre, why, next.label, next.progress))
-    }
+    var recapOpen by rememberSaveable { mutableStateOf(false) }
+    LineButton("Crea il recap") { recapOpen = true }
+    if (recapOpen) RecapPreview(Recap.Data(overall, mal, mis, pre, why, next.label, next.progress)) { recapOpen = false }
     if (bad.isEmpty()) return
     Gap(Space.s3)
     Text(pf.i("Con chi sei malmostosa", "${pf.t("Le", "Li")} tratti malamente"), style = Type.label.copy(color = c.ink))
@@ -639,6 +641,35 @@ private fun MalamentePanel(verdicts: List<Verdicts.Verdict>, onOpen: (String) ->
         }
     }
     if (list.size > 6) { Gap(Space.s2); LineButton(if (all) "Mostra meno" else "Mostra ${pf.t("tutte", "tutti")} (${n(list.size)})", onClick = { all = !all }) }
+}
+
+/** The recap as it will be shared, black or white, before leaving the app. */
+@Composable
+private fun RecapPreview(d: Recap.Data, onClose: () -> Unit) {
+    val c = LocalMalm.current
+    val pf = LocalProfile.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var light by rememberSaveable { mutableStateOf(false) }
+    val bmp = remember(light, d, pf) { Recap.draw(ctx, pf, d, light) }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(Modifier.fillMaxSize().background(c.bg).padding(Space.s4), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Il tuo recap", style = Type.h3.copy(color = c.ink), modifier = Modifier.weight(1f))
+                LineButton("Chiudi", onClick = onClose)
+            }
+            Gap(Space.s3)
+            Choice(listOf(false to "Sfondo nero", true to "Sfondo bianco"), light) { light = it }
+            Gap(Space.s3)
+            androidx.compose.foundation.Image(bmp.asImageBitmap(), contentDescription = "Anteprima del recap da condividere",
+                modifier = Modifier.weight(1f).aspectRatio(9f / 16f).clip(RoundedCornerShape(16.dp)).border(1.dp, c.line, RoundedCornerShape(16.dp)))
+            Gap(Space.s3)
+            Text("Condividendo, il link a Malmostosa finisce negli appunti: nella storia incollalo con lo sticker Link.",
+                style = Type.small.copy(color = c.ink2), textAlign = TextAlign.Center)
+            Gap(Space.s3)
+            PaintButton("Condividi") { Recap.share(ctx, bmp) }
+        }
+    }
 }
 
 /** Tips to become more malamente, from what you still do too well. Ironic on purpose: nobody should follow them. */

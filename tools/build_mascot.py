@@ -217,20 +217,48 @@ M_PRECIOSO = [
     "M176,522 L189,515", "M190,530 L203,523",
     "M352,526 L365,519", "M366,534 L379,527",
 ]
+# malamente: sunglasses on, one brow raised over them, the smirk, and a chain round the neck
 M_FACE = [
-    "M172,436 Q196,390 244,404",                 # left brow raised
-    "M296,424 Q332,416 370,430",                 # right brow flat
-    "M182,466 Q212,450 246,464",                 # heavy lids
-    "M296,470 Q330,456 366,470",
-    "M186,466 Q214,492 244,466",
-    "M298,472 Q330,496 364,472",
-    "M199,476 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0",   # pupils low and to the side: on the phone
-    "M311,480 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0",
-    "M270,494 Q260,532 282,536",                 # nose
-    "M232,578 Q282,590 328,560",                 # smirk
-    "M328,560 L339,549",
-    ]
+    "M176,424 Q200,394 246,410",                 # left brow raised above the shades
+    "M296,430 Q332,422 370,436",                 # right brow flat
+    # the shades: two big dark lenses (hatched), the bridge, the arms back to the hair and the ear
+    "M164,442 Q213,430 260,442 Q264,490 236,510 Q206,522 182,506 Q162,488 164,442",
+    "M168,454 L258,454",
+    "M169,466 L259,466",
+    "M172,478 L256,478",
+    "M178,490 L250,490",
+    "M190,502 L236,502",
+    "M284,446 Q333,434 380,446 Q384,494 356,514 Q326,526 302,510 Q282,492 284,446",
+    "M288,458 L378,458",
+    "M289,470 L379,470",
+    "M292,482 L376,482",
+    "M298,494 L370,494",
+    "M310,506 L356,506",
+    "M260,450 Q272,440 284,454",
+    "M164,448 L148,442", "M380,456 L428,450",
+    "M270,516 Q260,540 282,544",                 # nose
+    "M232,580 Q282,592 328,562",                 # smirk
+    "M328,562 L339,551",
+]
 
+
+def _chain():
+    """A chain round the neck: links along a curve under the collar, a round pendant at the bottom."""
+    (x0, y0), (cx, cy), (x1, y1) = (224, 712), (292, 842), (362, 708)
+    out = []
+    n = 11
+    for i in range(n + 1):
+        t = i / n
+        x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1
+        y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1
+        out.append(f"M{f(x - 9)},{f(y)} a9,6 0 1,0 18,0 a9,6 0 1,0 -18,0")
+    out.append("M293,782 L293,792")
+    out.append("M293,792 m-22,22 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0")
+    out.append("M293,814 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0")
+    return out
+
+
+M_CHAIN = _chain()
 
 
 def malamente_fill():
@@ -266,7 +294,7 @@ svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}">
 <symbol id="m-preciosa" viewBox="0 0 {W} {H}"><g {STYLE}>{g(PRECIOSA_FACE)}</g></symbol>
 <symbol id="m-malamente-fill" viewBox="0 0 {W} {H}"><path fill="currentColor" d="{malamente_fill()}"/></symbol>
 <symbol id="m-malamente-body" viewBox="0 0 {W} {H}"><g {STYLE}>{g(M_HAIR + M_HEAD + M_BODY)}</g></symbol>
-<symbol id="m-malamente" viewBox="0 0 {W} {H}"><g {STYLE}>{g(M_FACE + M_BROKEN)}</g></symbol>
+<symbol id="m-malamente" viewBox="0 0 {W} {H}"><g {STYLE}>{g(M_FACE + M_CHAIN + M_BROKEN)}</g></symbol>
 <symbol id="m-boy-mystery" viewBox="0 0 {W} {H}"><g {STYLE}>{g(M_MYSTERY + M_HEART)}</g></symbol>
 <symbol id="m-boy-precioso" viewBox="0 0 {W} {H}"><g {STYLE}>{g(M_PRECIOSO + M_HEART)}</g></symbol>
 <use href="#m-body"/><use href="#m-grumpy"/>
