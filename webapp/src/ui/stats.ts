@@ -7,7 +7,7 @@ import * as Stats from '../core/stats';
 import { capitalize, MESI } from '../core/util';
 import type { Verdict } from '../core/verdicts';
 import { changed, counted, openContact, setLabel, setLink, setOnlyMarked, setPeriod, vm, zone, type Loaded } from '../state';
-import { shareRecap } from './recap';
+import { openRecap } from './recap';
 import { aliasText, avatar, demoBanner, hairline, lineButton, mascot, panel, screenTitle } from './brand';
 import { h, n, s } from './dom';
 import { linkPicker } from './linkpicker';
@@ -322,7 +322,7 @@ function malamentePanel(verdicts: Verdict[]): HTMLElement {
         ? `Prossima tappa: ${pf.myLabel(nx.label)}. Ti ${nx.chats === 1 ? 'manca una chat' : `mancano ${n(nx.chats)} chat`} da trattare peggio.`
         : `Sei ${topLabel} a tutti gli effetti. Missione compiuta.`),
       ...tips(overall, good, pf).map((t) => h('p', { class: 'small pink' }, `· ${t}`)),
-      h('div', null, lineButton('Condividi il recap', () => void shareRecap(pf, { label: overall, mal, mis, pre, why: top, next: nx.label, progress: nx.progress })))),
+      h('div', null, lineButton('Crea il recap', () => openRecap(pf, { label: overall, mal, mis, pre, why: top, next: nx.label, progress: nx.progress })))),
     bad.length ? h('p', { class: 'label gap-top' }, pf.i('Con chi sei malmostosa', `${pf.t('Le', 'Li')} tratti malamente`)) : null,
     ...(ui.badAll ? list : list.slice(0, 6)).map((v, i) => [i > 0 ? hairline() : null, h('div', { class: 'list-row' }, avatar(v.name),
       h('div', { class: 'grow' },

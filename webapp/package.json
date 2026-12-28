@@ -12,11 +12,13 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "jsqr": "^1.4.0",
     "typescript": "~5.9.0",
     "vite": "^8.4.6",
     "vitest": "^4.1.12"
   },
   "dependencies": {
-    "fflate": "^0.8.4"
+    "fflate": "^0.8.4",
+    "qrcode-generator": "^2.0.4"
   }
 }
