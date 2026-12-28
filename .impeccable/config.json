@@ -35,6 +35,15 @@
         ],
         "createdAt": "2026-12-28T16:52:30.444Z",
         "reason": "site/index.html: the flagged rows are open ruled lists (.rows: a 1px rule under each row, 16px padding above and below, no box or fill), so there is no container edge for the text to touch"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "webapp/src/style.css"
+        ],
+        "createdAt": "2026-12-28T17:24:34.024Z",
+        "reason": "pinned brand: the webapp's wordmark uses the same rhinestone dot-pattern fill as web/style.css, not a color gradient"
       }
     ]
   }
