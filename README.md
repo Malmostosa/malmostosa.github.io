@@ -94,7 +94,7 @@ I dettagli (telefono in modalità sviluppatore, import dell'export, export succe
 
 **Sito:** https://davide-santaniello-eng.github.io/Malmostosa/
 
-**iPhone.** In arrivo come webapp da aggiungere alla schermata Home, con la stessa regola: tutto nel browser, niente server.
+**iPhone.** Apri https://davide-santaniello-eng.github.io/Malmostosa/app/ in Safari e tocca Condividi › Aggiungi alla schermata Home. Funziona anche senza rete, e i dati restano nel telefono: la webapp non manda niente a nessun server.
 
 ### L'export di Instagram
 
