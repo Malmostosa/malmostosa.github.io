@@ -26,6 +26,15 @@
         ],
         "createdAt": "2026-12-26T00:09:35.745Z",
         "reason": "rhinestone dot-fill of the pinned brand wordmark, not a color gradient"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-28T16:52:30.444Z",
+        "reason": "site/index.html: the flagged rows are open ruled lists (.rows: a 1px rule under each row, 16px padding above and below, no box or fill), so there is no container edge for the text to touch"
       }
     ]
   }
