@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Malmostosa</title>
+  <script>
+    // apply the saved theme before first paint, so there is no flash
+    const t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  </script>
+  <link rel="icon" href="assets/mascotte.png">
+  <link rel="preload" href="fonts/rubik-wet-paint-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-out" viewBox="0 0 24 24"><path d="M13.5 4.5h6v6M19.5 4.5l-8 8M17.5 13.5v4.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5V8A1.5 1.5 0 0 1 6 6.5h4.5"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 1 3.4 6.3L4.5 19.5l1.2-3.3A7.4 7.4 0 0 1 4.5 12z"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4.5 19.5h15M7.5 16v-5M12 16V6.5M16.5 16v-8"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7.5-4.4-7.5-9.6A4 4 0 0 1 12 7.6a4 4 0 0 1 7.5 2.3c0 5.2-7.5 9.6-7.5 9.6z"/></symbol>
+      <symbol id="i-sulk" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.5"/><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5M7 18.5l10-1.5"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M21.5 12h-2M4.5 12h-2M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4M18.7 18.7l-1.4-1.4M6.7 6.7 5.3 5.3"/></symbol>
+      <symbol id="i-auto" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 16.5V20"/></symbol>
+      <symbol id="i-smile" viewBox="0 0 48 48">
+        <circle cx="16" cy="15" r="4"/><path d="M15 18v7c0 1.4 2 1.4 2 0v-7z"/>
+        <circle cx="32" cy="15" r="4"/><path d="M31 18v4c0 1.4 2 1.4 2 0v-4z"/>
+        <path d="M7 26c4 10 30 10 34 0l-2.6-.6c-4 7-24.8 7-28.8 0z"/>
+        <path d="M13 31.5v6c0 1.6 2.4 1.6 2.4 0v-4.6zM24 34.5v9c0 1.6 2.4 1.6 2.4 0v-9.2zM33.4 32v4.5c0 1.6 2.4 1.6 2.4 0v-6z"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app">
+    <aside class="rail">
+      <header class="brand">
+        <span class="brand-sei">sei<svg viewBox="0 0 12 11" aria-hidden="true"><path d="M6 10.2C2.4 7.6.6 5.8.6 3.6A2.7 2.7 0 0 1 6 2.4a2.7 2.7 0 0 1 5.4 1.2c0 2.2-1.8 4-5.4 6.6z"/></svg></span>
+        <h1 class="wordmark" aria-label="Malmostosa">
+          <span class="wordmark-text">MALMOSTOSA</span>
+          <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
+        </h1>
+      </header>
+
+      <nav class="nav" aria-label="Sezioni">
+        <button type="button" class="nav-item" data-view="reply" aria-current="page"><svg class="icon"><use href="#i-chat"/></svg>Rispondi</button>
+        <button type="button" class="nav-item" data-view="ragazze"><svg class="icon"><use href="#i-heart"/></svg>Le ragazze</button>
+        <button type="button" class="nav-item" data-view="analytics"><svg class="icon"><use href="#i-chart"/></svg>Analytics</button>
+        <button type="button" class="nav-item" data-view="malmostose"><svg class="icon"><use href="#i-sulk"/></svg>Mentirose<span class="nav-count" id="malm-count"></span></button>
+      </nav>
+
+      <div class="rail-foot">
+        <div id="data-status" class="data-status">
+          <p id="data-status-text">Controllo i dati…</p>
+          <button type="button" class="btn-line" id="reload">Ricarica export</button>
+        </div>
+        <div class="settings">
+          <button type="button" class="nav-item" id="settings-btn" aria-expanded="false" aria-controls="settings-panel"><svg class="icon"><use href="#i-gear"/></svg><span class="settings-text">Impostazioni</span></button>
+          <div class="settings-panel" id="settings-panel" hidden>
+            <p class="settings-label" id="theme-label">Tema</p>
+            <div class="segmented" role="radiogroup" aria-labelledby="theme-label">
+              <button type="button" role="radio" data-theme-choice="dark"><svg class="icon"><use href="#i-moon"/></svg>Scuro</button>
+              <button type="button" role="radio" data-theme-choice="light"><svg class="icon"><use href="#i-sun"/></svg>Chiaro</button>
+              <button type="button" role="radio" data-theme-choice="system"><svg class="icon"><use href="#i-auto"/></svg>Sistema</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- RISPONDI -->
+      <section class="view view-reply" id="view-reply">
+        <div class="contacts-col">
+          <label class="search">
+            <svg class="icon"><use href="#i-search"/></svg>
+            <input id="search" type="search" placeholder="Cerca un contatto" autocomplete="off">
+          </label>
+          <ul id="contacts" class="contacts" aria-label="Contatti"></ul>
+        </div>
+
+        <div class="composer">
+          <header class="contact-head" id="contact-head" aria-live="polite"></header>
+
+          <form id="compose" class="compose">
+            <label for="incoming" class="brush">Ti ha scritto</label>
+            <div class="bubble-wrap">
+              <div class="bubble bubble-in">
+                <textarea id="incoming" rows="3" placeholder="Incolla qui il messaggio che hai ricevuto…" required></textarea>
+              </div>
+              <svg class="mascot mascot-lean" viewBox="0 0 707 952" aria-hidden="true"><use class="m-fill" href="assets/mascotte.svg#m-fill"/><use class="m-line" href="assets/mascotte.svg#m-body"/><use class="m-line m-face" href="assets/mascotte.svg#m-grumpy"/></svg>
+            </div>
+            <div class="actions">
+              <button type="submit" class="btn-paint" id="generate">
+                <span>Genera risposte</span>
+                <svg class="drips" viewBox="0 0 200 26" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M18 0h10v9c0 3-5 3-5 0zM52 0h8v17c0 4-6 4-6 0zM96 0h12v6c0 3-6 3-6 0zM131 0h8v21c0 4-7 4-7 0zM170 0h9v11c0 3.5-6 3.5-6 0z"/>
+                </svg>
+              </button>
+              <span class="hint">Ctrl + Invio</span>
+            </div>
+          </form>
+
+          <div id="results" class="results" aria-live="polite">
+            <div class="empty">
+              <p class="brush big">Incolla il messaggio.<br>Ci penso io.</p>
+              <p class="muted">Ti propongo tre risposte scritte come scrivi tu, in ordine di probabilità di risposta.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section class="view view-analytics" id="view-analytics" hidden>
+        <header class="view-head">
+          <h2>Le tue chat</h2>
+          <p class="muted" id="an-range"></p>
+          <div class="scope-bar">
+            <div class="segmented scope" role="radiogroup" aria-label="Quali chat contare">
+              <button type="button" role="radio" data-scope="all">Tutte le chat</button>
+              <button type="button" role="radio" data-scope="marked">Solo segnate <span id="scope-n"></span></button>
+            </div>
+            <button type="button" class="btn-line" id="who-toggle" aria-expanded="false" aria-controls="who">Scegli chi conta</button>
+          </div>
+        </header>
+
+        <section class="panel who" id="who" hidden>
+          <header class="panel-head"><h3>Chi conta nelle analytics</h3><p class="panel-note">Sono accese le chat che sembrano con una ragazza, stimate da come scrivete ("sono stanca", "sei seria") o dal nome. Spegni amiche e parenti, accendi chi manca.</p></header>
+          <p class="speed-best" id="who-unsure"></p>
+          <ul class="who-list" id="who-list"></ul>
+        </section>
+
+        <div class="facts-wrap"><svg class="mascot mascot-perch" viewBox="0 0 707 952" aria-hidden="true"><use class="m-fill" href="assets/mascotte.svg#m-fill"/><use class="m-line" href="assets/mascotte.svg#m-body"/><use class="m-line m-face" href="assets/mascotte.svg#m-grumpy"/></svg><div class="facts" id="an-facts"></div></div>
+
+        <div class="an-grid">
+          <article class="panel panel-wide">
+            <header class="panel-head">
+              <h3>Messaggi al mese</h3>
+              <ul class="legend" aria-label="Legenda">
+                <li><i class="key key-me"></i>Tu</li>
+                <li><i class="key key-them"></i>Gli altri</li>
+              </ul>
+            </header>
+            <div class="chart" id="ch-monthly"></div>
+          </article>
+
+          <article class="panel">
+            <header class="panel-head"><h3>Quando scrivi</h3><p class="panel-note">I tuoi messaggi per giorno e ora</p></header>
+            <div class="chart" id="ch-heat"></div>
+          </article>
+
+          <article class="panel">
+            <header class="panel-head"><h3>Quando ti rispondono prima</h3><p class="panel-note">Quanto ci mettono a risponderti quando riapri tu una chat, per giorno e ora del tuo messaggio. Più intenso = più veloce</p></header>
+            <div class="chart" id="ch-speed"></div>
+            <p class="speed-best" id="an-speed-best"></p>
+          </article>
+
+          <article class="panel">
+            <header class="panel-head"><h3>Dove arrivano le chat che apri</h3><p class="panel-note">Chat iniziate da te, escluse le ultime 2 settimane</p></header>
+            <ol class="funnel" id="an-funnel"></ol>
+            <p class="panel-note" id="an-funnel-note"></p>
+          </article>
+
+          <article class="panel">
+            <header class="panel-head">
+              <h3>Con chi parli di più</h3>
+              <ul class="legend" aria-label="Legenda">
+                <li><i class="key key-me"></i>Tu</li>
+                <li><i class="key key-them"></i>Loro</li>
+              </ul>
+            </header>
+            <div id="ch-top"></div>
+          </article>
+
+          <article class="panel panel-wide">
+            <header class="panel-head"><h3>Chi ti cerca</h3><p class="panel-note">Risposte alle tue storie e reazioni ai tuoi messaggi negli ultimi 12 mesi, cose che fanno senza che tu chieda. Un like dopo cui nessuno scrive per 6 ore chiude il discorso: non conta come interesse, lo vedi a parte. In cima chi ne ha fatti di più negli ultimi 3 mesi.</p></header>
+            <ol class="interest" id="an-interest"></ol>
+            <p class="panel-note" id="an-interest-note"></p>
+          </article>
+
+          <article class="panel">
+            <header class="panel-head"><h3>Lasciate in sospeso</h3><p class="panel-note">L'ultimo messaggio è tuo e nessuno ha risposto</p></header>
+            <ul class="pending" id="an-pending"></ul>
+          </article>
+
+          <article class="panel">
+            <header class="panel-head"><h3>Le tue parole</h3><p class="panel-note">Le più usate nei tuoi messaggi</p></header>
+            <p class="emojis" id="an-emojis"></p>
+            <ol class="words" id="an-words"></ol>
+          </article>
+        </div>
+      </section>
+
+      <!-- LE RAGAZZE: preciose, misteriose, malmostose -->
+      <section class="view view-ragazze" id="view-ragazze" hidden>
+        <header class="view-head">
+          <h2>Le ragazze</h2>
+          <p class="muted">Quanto ci mettono in chat con te, nell'ultimo mese. Con chi hai scritto poco di recente conta lo storico.</p>
+        </header>
+        <div id="girls"></div>
+      </section>
+
+      <!-- MENTIROSE: accounts I follow that don't follow back -->
+      <section class="view view-malmostose" id="view-malmostose" hidden>
+        <header class="view-head malm-head">
+          <svg class="mascot mascot-malm" viewBox="0 0 707 952" aria-hidden="true"><use class="m-fill" href="assets/mascotte.svg#m-fill"/><use class="m-line" href="assets/mascotte.svg#m-body"/><use class="m-line m-face" href="assets/mascotte.svg#m-grumpy"/></svg>
+          <div>
+            <h2 class="malm-title"><span class="malm-num" id="malm-num">0</span> <span class="brush">mentirose</span></h2>
+            <p class="muted">Account che segui ma che non ti seguono a loro volta. Dalle più recenti.</p>
+          </div>
+        </header>
+        <label class="search malm-search">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input id="malm-search" type="search" placeholder="Cerca un nome utente" autocomplete="off">
+        </label>
+        <section class="panel malm-changes" id="malm-changes" hidden></section>
+        <ul id="malm-list" class="malm-list" aria-label="Mentirose"></ul>
+      </section>
+    </main>
+  </div>
+  <!-- which Instagram account a chat is -->
+  <div class="link-picker" id="link-picker" hidden>
+    <div class="link-box panel" role="dialog" aria-modal="true" aria-labelledby="link-title">
+      <h3 id="link-title">Che profilo è?</h3>
+      <p class="muted">L'export non collega le chat agli account: scegli tu, una volta sola. Serve a vedere chi hai perso o lasciato andare.</p>
+      <label class="search"><svg class="icon"><use href="#i-search"/></svg><input id="link-search" type="search" placeholder="Cerca tra follower e seguiti" autocomplete="off"></label>
+      <p class="link-sub" id="link-sub">Più probabili</p>
+      <ul class="link-list" id="link-list"></ul>
+      <div class="link-actions">
+        <button type="button" class="btn-line" id="link-cancel">Indietro</button>
+        <button type="button" class="btn-line" id="link-none">Non è tra questi</button>
+        <button type="button" class="btn-line" id="link-auto" hidden>Automatico</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip" role="status" hidden></div>
+
+  <template id="tpl-suggestion">
+    <li class="sugg">
+      <div class="sugg-score"><span class="pct"></span><small>di risposta</small></div>
+      <div class="sugg-body">
+        <p class="bubble bubble-out"></p>
+        <p class="reason"></p>
+      </div>
+      <button type="button" class="btn-line btn-copy"><svg class="icon"><use href="#i-copy"/></svg><span>Copia</span></button>
+    </li>
+  </template>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

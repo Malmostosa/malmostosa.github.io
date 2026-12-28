@@ -1,0 +1,105 @@
+<p align="center">
+  <img src="docs/img/mascotte-lei.png" alt="La mascotte di Malmostosa: malmostosa, preciosa e un ragazzo misterioso" width="520">
+</p>
+
+<h1 align="center">Malmostosa</h1>
+
+<p align="center">
+  Le tue chat di Instagram, lette sul tuo telefono.<br>
+  Chi ti risponde, chi ti cerca, chi ti lascia sul visualizzato. E cosa scriverle adesso.
+</p>
+
+<p align="center">
+  <b>I tuoi messaggi non escono dal telefono.</b> L'app non ha nemmeno il permesso di usare internet.
+</p>
+
+<p align="center">
+  <img src="docs/img/hero.png" alt="Quattro schermate dell'app: Rispondi, Analytics, Falla innamorarla, Mentirose" width="100%">
+</p>
+
+---
+
+## Cosa fa
+
+Scarichi da Instagram l'export delle tue informazioni, lo apri in Malmostosa e l'app conta tutto lì, sul telefono.
+
+| | |
+|---|---|
+| **Rispondi** | Incolli il messaggio che ti è arrivato e scegli la chat. L'app ti mostra come sta andando e prepara un testo per Gemini, senza nomi né username, per avere tre risposte nel tuo stile. Il testo lo vedi prima e lo mandi tu. |
+| **Ragazze / Ragazzi** | Ogni chat ha un verdetto: *preciosa*, *misteriosa* o *malmostosa*, con i motivi. Quanto ti risponde, dopo quanto, chi scrive per primo. |
+| **Falla innamorarla** | Le chat andate avanti negli ultimi tre anni, divise per fasi: l'aggancio, la prima chiacchierata, l'uscita. Cosa ha funzionato davvero, con le tue frasi. |
+| **Analytics** | Messaggi al mese, quando scrivi, tempi di risposta, chi ti cerca, chat lasciate in sospeso, parole ed emoji più usate, red flag. |
+| **Mentirose** | Gli account che segui e che non ti seguono, dai più recenti. |
+
+<p align="center">
+  <img src="docs/img/dark_3d_malamente.png" alt="Sezione Malamente" width="24%">
+  <img src="docs/img/dark_5_ragazze.png" alt="Elenco delle ragazze con il verdetto" width="24%">
+  <img src="docs/img/dark_2_risposte.png" alt="Rispondi con il messaggio incollato" width="24%">
+  <img src="docs/img/dark_5_impostazioni.png" alt="Impostazioni" width="24%">
+</p>
+
+## Per ragazzi e per ragazze
+
+Al primo avvio scegli chi sei e con chi parli: ragazzo o ragazza, ragazze o ragazzi. Le schede restano le stesse, cambiano nomi, mascotte e red flag.
+
+<p align="center">
+  <img src="docs/img/mascotte-lui.png" alt="La mascotte maschile: misterioso, precioso, malamente" width="420">
+</p>
+
+Il colore lo scegli nelle impostazioni: fucsia, cobalto o rosso, su sfondo scuro o chiaro.
+
+<p align="center">
+  <img src="docs/img/colori.png" alt="Analytics con tema chiaro fucsia, scuro cobalto e chiaro rosso" width="80%">
+</p>
+
+## I tuoi dati restano tuoi
+
+- **Niente internet.** L'APK non dichiara il permesso `INTERNET`. Lo puoi controllare tu con `aapt2 dump permissions app-debug.apk`: Android non lascia uscire nulla da un'app che non lo ha.
+- **Niente account, niente server, niente analytics.** Non c'è un backend. L'export di Instagram viene letto e salvato nella memoria privata dell'app.
+- **Gemini solo se lo chiedi tu.** Quando premi "Chiedi a Gemini" vedi prima il testo esatto, senza nomi né username, e si apre l'app Gemini. Decidi tu se inviarlo. È l'unico momento in cui qualcosa può uscire dal telefono, e passa da un'altra app.
+- **Notifiche di Instagram, se le attivi.** L'app legge solo quelle di Instagram, per mostrarti chi ti ha appena scritto. Restano sul telefono 14 giorni.
+- **Backup off.** I dati non finiscono nei backup automatici di Google. Il backup lo fai tu, su un file, quando vuoi.
+- **"Cancella tutti i dati"** nelle impostazioni toglie davvero tutto.
+
+Il codice è aperto proprio per questo: non devi fidarti, puoi controllare.
+
+## Installarla
+
+**Android.** Per ora si compila dal codice sorgente. L'APK firmato arriverà nelle Release.
+
+```bash
+cd android
+./gradlew :app:installDebug
+```
+
+I dettagli (telefono in modalità sviluppatore, import dell'export, export successivi) sono in [android/LEGGIMI.md](android/LEGGIMI.md).
+
+**iPhone.** In arrivo come webapp da aggiungere alla schermata Home, con la stessa regola: tutto nel browser, niente server.
+
+### L'export di Instagram
+
+Instagram › Impostazioni › Centro gestione account › Le tue informazioni › **Scarica le tue informazioni**, formato **JSON**. Quando arriva, lo scegli nell'app.
+
+Senza export l'app mostra dati di esempio inventati. Sono quelli che vedi negli screenshot.
+
+## Sviluppo
+
+| Cartella | Cosa c'è |
+|---|---|
+| `android/` | l'app, in Kotlin e Jetpack Compose. La logica è in `core/`, in Kotlin puro, testata sul PC |
+| `tools/` | generatori della mascotte, dell'export di esempio e dei dati di test |
+| `*.py`, `web/` | il primo prototipo, in Python, e la versione di riferimento dei calcoli |
+
+```bash
+cd android
+./gradlew :app:testDebugUnitTest                                            # test
+./gradlew testDebugUnitTest -Proborazzi.test.record=true                   # screenshot in app/build/screenshots/
+```
+
+## Licenza e marchio
+
+Il codice è software libero sotto **[GNU AGPL-3.0](LICENSE)**: puoi usarlo, studiarlo, modificarlo e ridistribuirlo. Se pubblichi una versione modificata, anche solo come sito, devi pubblicarne il codice con la stessa licenza.
+
+Il **nome Malmostosa, il logo e la mascotte non fanno parte della licenza**: tutti i diritti sono riservati. Un fork deve avere nome e grafica sue. Le regole sono in [MARCHIO.md](MARCHIO.md).
+
+Malmostosa non è affiliata, approvata o sponsorizzata da Instagram o da Meta.

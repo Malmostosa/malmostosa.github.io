@@ -1,0 +1,39 @@
+{
+  "_note": "Example replies shown only in demo mode (export/ empty). Contacts and chats come from demo.py.",
+  "suggestions": {
+    "default": [
+      {
+        "text": "ahah no vabbè, raccontami tutto. com'è finita?",
+        "p": 0.81,
+        "reason": "Finisce con una domanda aperta: con questa persona le domande ricevono risposta molto più spesso."
+      },
+      {
+        "text": "giuro stavo pensando la stessa cosa 😭",
+        "p": 0.58,
+        "reason": "Breve e allineata al tono, ma chiude il discorso: non lascia un appiglio."
+      },
+      {
+        "text": "ok top",
+        "p": 0.22,
+        "reason": "Le tue risposte di due parole sono quelle che più spesso restano senza seguito."
+      }
+    ],
+    "100": [
+      {
+        "text": "nooo ma sei seria?? dimmi che hai le foto",
+        "p": 0.88,
+        "reason": "Con Giulia le richieste dirette (foto, dettagli) ottengono risposta quasi sempre, e in pochi minuti."
+      },
+      {
+        "text": "ahahah ti adoro, sei la solita",
+        "p": 0.61,
+        "reason": "Tono giusto, ma è un complimento che chiude: di solito Giulia risponde con una reazione e basta."
+      },
+      {
+        "text": "vabbè dai poi mi racconti",
+        "p": 0.34,
+        "reason": "Rimanda a dopo: nello storico questi messaggi lasciano spesso morire la chat."
+      }
+    ]
+  }
+}

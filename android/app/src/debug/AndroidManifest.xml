@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- debug builds only: OCR check started over adb, see tools/shot_check.sh -->
+        <activity android:name=".OcrDumpActivity" android:exported="true" />
+        <activity android:name=".ImportProbeActivity" android:exported="true" />
+    </application>
+</manifest>

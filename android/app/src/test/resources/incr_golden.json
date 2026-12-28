@@ -1,0 +1,238 @@
+{
+ "now": 1770000000000,
+ "day": 86400000,
+ "steps": [
+  {
+   "report": {
+    "new_messages": 8,
+    "new_chats": 2,
+    "chats": 2,
+    "follow": "used",
+    "renamed_chats": 0
+   },
+   "me": "Davide",
+   "counts": {
+    "followers": 3,
+    "following": 3,
+    "threads": 2
+   },
+   "contacts": [
+    {
+     "id": "123",
+     "name": "Giulia R.",
+     "handle": "giulia.rx",
+     "messages": 5,
+     "my_turns": 0,
+     "aliases": []
+    },
+    {
+     "id": "456",
+     "name": "Marco",
+     "handle": "marco",
+     "messages": 3,
+     "my_turns": 0,
+     "aliases": []
+    }
+   ],
+   "follow_changes": null
+  },
+  {
+   "report": {
+    "new_messages": 4,
+    "new_chats": 1,
+    "chats": 2,
+    "follow": "used",
+    "renamed_chats": 1
+   },
+   "me": "Davide S.",
+   "counts": {
+    "followers": 3,
+    "following": 3,
+    "threads": 3
+   },
+   "contacts": [
+    {
+     "id": "123",
+     "name": "Giulia Rossi",
+     "handle": "giulia.rossi",
+     "messages": 7,
+     "my_turns": 2,
+     "aliases": [
+      [
+       "Giulia R.",
+       "giulia.rx"
+      ]
+     ]
+    },
+    {
+     "id": "456",
+     "name": "Marco",
+     "handle": "marco",
+     "messages": 3,
+     "my_turns": 1,
+     "aliases": []
+    },
+    {
+     "id": "789",
+     "name": "Sofia",
+     "handle": "sofia",
+     "messages": 2,
+     "my_turns": 0,
+     "aliases": []
+    }
+   ],
+   "follow_changes": {
+    "since": 1770000000000,
+    "at": 1770086400000,
+    "unfollowed_you": [
+     "c"
+    ],
+    "new_followers": [
+     "d"
+    ],
+    "you_unfollowed": [],
+    "you_followed": [],
+    "renamed": [
+     {
+      "from": "b",
+      "to": "bb"
+     },
+     {
+      "from": "y",
+      "to": "yy"
+     }
+    ],
+    "renames_checked": true
+   }
+  },
+  {
+   "report": {
+    "new_messages": 0,
+    "new_chats": 0,
+    "chats": 0,
+    "follow": "partial",
+    "renamed_chats": 0
+   },
+   "me": "Davide S.",
+   "counts": {
+    "followers": 3,
+    "following": 3,
+    "threads": 3
+   },
+   "contacts": [
+    {
+     "id": "123",
+     "name": "Giulia Rossi",
+     "handle": "giulia.rossi",
+     "messages": 7,
+     "my_turns": 2,
+     "aliases": [
+      [
+       "Giulia R.",
+       "giulia.rx"
+      ]
+     ]
+    },
+    {
+     "id": "456",
+     "name": "Marco",
+     "handle": "marco",
+     "messages": 3,
+     "my_turns": 1,
+     "aliases": []
+    },
+    {
+     "id": "789",
+     "name": "Sofia",
+     "handle": "sofia",
+     "messages": 2,
+     "my_turns": 0,
+     "aliases": []
+    }
+   ],
+   "follow_changes": {
+    "since": 1770000000000,
+    "at": 1770086400000,
+    "unfollowed_you": [
+     "c"
+    ],
+    "new_followers": [
+     "d"
+    ],
+    "you_unfollowed": [],
+    "you_followed": [],
+    "renamed": [
+     {
+      "from": "b",
+      "to": "bb"
+     },
+     {
+      "from": "y",
+      "to": "yy"
+     }
+    ],
+    "renames_checked": true
+   }
+  },
+  {
+   "report": {
+    "new_messages": 0,
+    "new_chats": 0,
+    "chats": 0,
+    "follow": "used",
+    "renamed_chats": 0
+   },
+   "me": "Davide S.",
+   "counts": {
+    "followers": 3,
+    "following": 3,
+    "threads": 3
+   },
+   "contacts": [
+    {
+     "id": "123",
+     "name": "Giulia Rossi",
+     "handle": "giulia.rossi",
+     "messages": 7,
+     "my_turns": 2,
+     "aliases": [
+      [
+       "Giulia R.",
+       "giulia.rx"
+      ]
+     ]
+    },
+    {
+     "id": "456",
+     "name": "Marco",
+     "handle": "marco",
+     "messages": 3,
+     "my_turns": 1,
+     "aliases": []
+    },
+    {
+     "id": "789",
+     "name": "Sofia",
+     "handle": "sofia",
+     "messages": 2,
+     "my_turns": 0,
+     "aliases": []
+    }
+   ],
+   "follow_changes": {
+    "since": 1770086400000,
+    "at": 1770259200000,
+    "unfollowed_you": [
+     "d"
+    ],
+    "new_followers": [
+     "e"
+    ],
+    "you_unfollowed": [],
+    "you_followed": [],
+    "renamed": [],
+    "renames_checked": false
+   }
+  }
+ ]
+}

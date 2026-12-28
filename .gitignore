@@ -1,0 +1,28 @@
+# Dati veri: non vanno mai nel repository
+data/
+export/
+*.zip
+!android/app/src/main/assets/demo_export.zip
+!android/app/src/test/resources/*.zip
+
+# Build e cache
+__pycache__/
+*.pyc
+android/.gradle/
+android/build/
+android/app/build/
+android/.kotlin/
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+.impeccable/hook.cache.json
+
+# Editor e sistema
+.idea/
+*.iml
+.DS_Store
+
+# ID di contatti reali
+labels.json
