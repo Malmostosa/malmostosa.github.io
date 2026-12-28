@@ -28,3 +28,7 @@ android/local.properties
 labels.json
 dist/
 android/keystore.properties
+
+# Landing page: build files of the design checks
+site/shots/
+site/.taste-skill/

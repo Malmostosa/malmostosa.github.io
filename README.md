@@ -21,13 +21,13 @@
 
 ## Perché esiste
 
-Instagram non è nato per conoscersi, ma ormai ci si conosce lì: una risposta a una storia, un like, un DM. Funziona come un'app di dating, senza averne le regole. Non c'è un match e non c'è un "non mi interessa". Ci sono il visualizzato senza risposta, il messaggio che arriva dopo tre giorni, la chat che si spegne senza un perché. E dall'altra parte c'è sempre una persona.
+Instagram doveva servire a postare tramonti. Poi è diventato l'app di dating più usata d'Italia, solo che nessuno ha avvisato le regole. Niente match, niente "non mi interessa": un cuoricino a una storia alle due di notte, un "ahah" dopo tre giorni, e un visualizzato che pesa come una sentenza.
 
-Malmostosa mette in fila queste cose con i numeri delle tue chat: chi ci mette del suo e chi no, chi ti lascia in sospeso, chi ti cerca solo quando gli va.
+Malmostosa prende le tue chat e fa quello che nessuno ha il coraggio di fare: conta. Chi ti risponde in quattro minuti e chi in quattro giorni. Chi ti cerca solo quando si annoia. Chi ti segue ancora, ma "solo per vedere".
 
-Lo specchio però vale anche per te. Quante chat lasci tu senza risposta, quante volte rispondi a monosillabi, chi hai smesso di seguire. Per questo c'è **"Sei un Malamente?"** (o **"Sei una Malmostosa?"**): l'app giudica il tuo lato di ogni chat con la stessa formula che usa per gli altri.
+Poi, sorpresa, gira lo specchio. Il ghosting non lo fanno solo gli altri. In **"Sei un Malamente?"** (per le ragazze **"Sei una Malmostosa?"**) l'app misura anche te, con lo stesso metro e senza sconti: monosillabi, chat lasciate a metà, gente smessa di seguire alla chetichella.
 
-Non serve a manipolare nessuno. Le chat andate bene hanno in comune cose semplici: rispondere, fare domande, farsi vivi. Se l'app ti fa notare che con qualcuno sei stato malamente, il consiglio è uno solo: scrivigli come vorresti che scrivessero a te.
+Non è un manuale per manipolare la gente. I dati dicono che le chat andate bene avevano un solo trucco: rispondere, fare domande, farsi vivi. Rivoluzionario, lo sappiamo. E se l'app ti becca a fare il malamente, la cura è una: scrivi come vorresti che scrivessero a te.
 
 ## Cosa fa
 
@@ -91,6 +91,8 @@ cd android
 ```
 
 I dettagli (telefono in modalità sviluppatore, import dell'export, export successivi) sono in [android/LEGGIMI.md](android/LEGGIMI.md).
+
+**Sito:** https://davide-santaniello-eng.github.io/Malmostosa/
 
 **iPhone.** In arrivo come webapp da aggiungere alla schermata Home, con la stessa regola: tutto nel browser, niente server.
 
