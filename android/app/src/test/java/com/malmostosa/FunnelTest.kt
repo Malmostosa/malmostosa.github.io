@@ -53,7 +53,7 @@ class FunnelTest {
         val boy = Profile.DEFAULT; val girl = Profile(Sex.F, Sex.M)
         fun d(label: String) = Recap.Data(label, 0, 0, 0, emptyList(), null, 0f)
         assertEquals("♪ \u201CBello e impossibile\u201D." to "Riesci a fare peggio di me?", Recap.lines(boy, d("malmostosa")))
-        assertEquals("♪ \u201CPazza\u201D, e pure peligrosa.", Recap.lines(girl, d("malmostosa")).first)
+        assertEquals("♪ \u201CBella stronza\u201D, una vera spezzacuori.", Recap.lines(girl, d("malmostosa")).first)
         assertEquals("Gli occhi, chico. Non mentono mai.", Recap.lines(boy, d("misteriosa")).first)
         assertEquals("Metà angelo, metà visualizzato.", Recap.lines(girl, d("misteriosa")).first)
         assertEquals("Wifey material: non prenderla per sottona.", Recap.lines(girl, d("preciosa")).first)

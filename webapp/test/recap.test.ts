@@ -8,7 +8,7 @@ const d = (label: string): RecapData => ({ label, mal: 0, mis: 0, pre: 0, why: [
 
 it('recap phrases follow the level', () => {
   expect(lines(boy, d('malmostosa'))).toEqual(['♪ \u201CBello e impossibile\u201D.', 'Riesci a fare peggio di me?']);
-  expect(lines(girl, d('malmostosa'))[0]).toBe('♪ \u201CPazza\u201D, e pure peligrosa.');
+  expect(lines(girl, d('malmostosa'))[0]).toBe('♪ \u201CBella stronza\u201D, una vera spezzacuori.');
   expect(lines(boy, d('misteriosa'))[0]).toBe('Gli occhi, chico. Non mentono mai.');
   expect(lines(girl, d('misteriosa'))[0]).toBe('Metà angelo, metà visualizzato.');
   expect(lines(girl, d('preciosa'))[0]).toBe('Wifey material: non prenderla per sottona.');

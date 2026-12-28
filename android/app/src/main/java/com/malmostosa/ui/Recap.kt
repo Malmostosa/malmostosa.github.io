@@ -69,7 +69,7 @@ object Recap {
     internal fun lines(p: Profile, d: Data): Pair<String, String> {
         val boy = p.me == Sex.M
         return when (d.label) {
-            "malmostosa" -> (if (boy) "♪ \u201CBello e impossibile\u201D." else "♪ \u201CPazza\u201D, e pure peligrosa.") to
+            "malmostosa" -> (if (boy) "♪ \u201CBello e impossibile\u201D." else "♪ \u201CBella stronza\u201D, una vera spezzacuori.") to
                 "Riesci a fare peggio di me?"
             "misteriosa" -> (if (boy) "Gli occhi, chico. Non mentono mai." else "Metà angelo, metà visualizzato.") to
                 "E tu quanto sei ${if (boy) "malamente" else "malmostosa"}?"

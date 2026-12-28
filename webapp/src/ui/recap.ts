@@ -26,7 +26,7 @@ const PAINT = '"Rubik Wet Paint", sans-serif', BRUSH = '"Nanum Brush Script", cu
  */
 export function lines(p: Profile, d: RecapData): [string, string] {
   const boy = p.me === 'M';
-  if (d.label === 'malmostosa') return [boy ? '♪ \u201CBello e impossibile\u201D.' : '♪ \u201CPazza\u201D, e pure peligrosa.', 'Riesci a fare peggio di me?'];
+  if (d.label === 'malmostosa') return [boy ? '♪ \u201CBello e impossibile\u201D.' : '♪ \u201CBella stronza\u201D, una vera spezzacuori.', 'Riesci a fare peggio di me?'];
   if (d.label === 'misteriosa') return [boy ? 'Gli occhi, chico. Non mentono mai.' : 'Metà angelo, metà visualizzato.', `E tu quanto sei ${boy ? 'malamente' : 'malmostosa'}?`];
   return [boy ? '♪ \u201CSarà perché ti amo\u201D: e manco vi siete visti.' : 'Wifey material: non prenderla per sottona.', `Scommetti che sei più ${p.myLabel('malmostosa')} di me?`];
 }
