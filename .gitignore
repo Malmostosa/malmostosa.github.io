@@ -26,3 +26,5 @@ android/local.properties
 
 # ID di contatti reali
 labels.json
+dist/
+android/keystore.properties

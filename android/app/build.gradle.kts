@@ -1,7 +1,16 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("io.github.takahirom.roborazzi")
+}
+
+// Release signing: the key stays outside the repository (default ~/malmostosa-firma/keystore.properties).
+// Without it the release build is unsigned, which is what a fork gets.
+val releaseKey = Properties().apply {
+    val f = file(providers.gradleProperty("malmostosa.keystore").getOrElse(System.getProperty("user.home") + "/malmostosa-firma/keystore.properties"))
+    if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
@@ -17,9 +26,22 @@ android {
         ndk { abiFilters += "arm64-v8a" }   // Poco F3 (and every recent phone); keeps the APK small
     }
 
+    signingConfigs {
+        if (releaseKey.isNotEmpty()) create("release") {
+            storeFile = file(releaseKey.getProperty("storeFile"))
+            storePassword = releaseKey.getProperty("storePassword")
+            keyAlias = releaseKey.getProperty("keyAlias")
+            keyPassword = releaseKey.getProperty("keyPassword")
+        }
+    }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // -Pmalmostosa.prova: a side-by-side copy, to try a release build without replacing the installed app
+            if (providers.gradleProperty("malmostosa.prova").isPresent) applicationIdSuffix = ".prova"
         }
     }
     compileOptions {

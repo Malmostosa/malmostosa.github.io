@@ -65,7 +65,15 @@ Il codice è aperto proprio per questo: non devi fidarti, puoi controllare.
 
 ## Installarla
 
-**Android.** Per ora si compila dal codice sorgente. L'APK firmato arriverà nelle Release.
+**Android.** Scarica l'APK dall'ultima [Release](https://github.com/davide-santaniello-eng/Malmostosa/releases/latest) e aprilo sul telefono. Android ti chiederà di permettere l'installazione da quella app, per esempio dal browser o da File. Serve Android 13 o più recente, su un processore a 64 bit (arm64).
+
+Per controllare che l'APK sia quello originale, l'impronta SHA-256 del certificato di firma è:
+
+```
+04:57:BC:9C:44:0B:84:63:9B:FA:DF:A7:10:DB:2A:D5:B7:67:65:EB:9E:81:56:FB:21:54:C2:AD:F3:DC:54:F7
+```
+
+Puoi anche compilarla tu dal codice:
 
 ```bash
 cd android
