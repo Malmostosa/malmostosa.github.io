@@ -42,9 +42,12 @@ object GirlsFunnel {
     }
 }
 
-/** Where the owner stands with the same formula used on her, and how many chats it takes to move up one level. */
+/**
+ * Where the owner stands with the same formula used on her, and how far from the top: being malamente (a boy) or
+ * malmostosa (a girl) is the goal here, on purpose. The levels go preciosa, misteriosa, malmostosa.
+ */
 object MyLevel {
-    private val ORDER = listOf("malmostosa", "misteriosa", "preciosa")
+    private val ORDER = listOf("preciosa", "misteriosa", "malmostosa")
 
     /** The overall label: the one that holds most chats; a tie stays misteriosa. */
     fun overall(mal: Int, mis: Int, pre: Int) = when {
@@ -56,18 +59,19 @@ object MyLevel {
     data class Next(val label: String?, val chats: Int, val progress: Float)
 
     /**
-     * The next label up and how many chats must each move up one level to get there, best chats first
-     * (a misteriosa becomes preciosa before a malmostosa becomes misteriosa). progress: how far along, 0 to 1.
+     * The next label toward malmostosa and how many chats must each drop one level to get there, the nearest first
+     * (a misteriosa turns malmostosa before a preciosa turns misteriosa). progress: how far along to malmostosa, 0 to 1.
      */
     fun next(mal: Int, mis: Int, pre: Int): Next {
         val now = overall(mal, mis, pre)
+        val total = maxOf(1, mal + mis + pre)
         val target = ORDER.getOrNull(ORDER.indexOf(now) + 1) ?: return Next(null, 0, 1f)
         var a = mal; var b = mis; var c = pre; var k = 0
         while (ORDER.indexOf(overall(a, b, c)) < ORDER.indexOf(target)) {
-            if (target == "preciosa" && b > 0) { b--; c++ } else if (a > 0) { a--; b++ } else if (b > 0) { b--; c++ } else break
+            if (target == "malmostosa" && b > 0) { b--; a++ } else if (c > 0) { c--; b++ } else if (b > 0) { b--; a++ } else break
             k++
         }
-        val total = maxOf(1, mal + mis + pre)
-        return Next(target, k, (1f - k.toFloat() / total).coerceIn(0f, 1f))
+        // the share of the way to the top: a chat counts 1 when malmostosa, half when misteriosa
+        return Next(target, k, ((mal + 0.5f * mis) / total).coerceIn(0f, 1f))
     }
 }

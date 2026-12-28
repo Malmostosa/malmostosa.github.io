@@ -67,7 +67,7 @@ class ScreenshotTest {
         shot("${tag}_5b_occasioni_perse")
         rule.onNodeWithText("Analytics").performClick(); rule.waitForIdle()
         shot("${tag}_3_analytics")
-        rule.onNodeWithText("approssimativo", substring = true).performScrollTo(); rule.waitForIdle()
+        rule.onNodeWithText("è una stima", substring = true).performScrollTo(); rule.waitForIdle()
         shot("${tag}_3b_analytics_risposte")
         rule.onNodeWithText("gli ultimi 3 mesi contro i 3 prima", substring = true).performScrollTo(); rule.waitForIdle()
         shot("${tag}_3c_chi_ti_cerca")

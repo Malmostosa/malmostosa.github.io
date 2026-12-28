@@ -122,8 +122,6 @@ fun StatsScreen(vm: AppViewModel, l: Loaded, onOpenContact: () -> Unit) {
         Gap(Space.s4)
         Panel("Quando ti rispondono prima", note = "Quanto ci mettono a risponderti quando riapri tu una chat, per giorno e ora del tuo messaggio. Più intenso = più veloce") { SpeedGrid(a.replySpeed) }
         Gap(Space.s4)
-        Panel("Dove arrivano le chat che apri", note = "Chat iniziate da te, escluse le ultime 2 settimane") { FunnelChart(a.funnel) }
-        Gap(Space.s4)
         val girlsFunnel by vm.girlsFunnel.collectAsState()
         Panel("Dalla chat all'appuntamento", note = "Le chat che contano (${pf.girls} e quelle segnate da te) e quante passano ogni passo, fino a quelle andate bene. La percentuale è su quelle rimaste al passo prima.") {
             GirlsFunnelChart(girlsFunnel)
@@ -451,31 +449,6 @@ private fun SpeedGrid(rs: Stats.ReplySpeed) {
 }
 
 @Composable
-private fun FunnelChart(f: Stats.Funnel) {
-    val c = LocalMalm.current
-    val pf = LocalProfile.current
-    val steps = listOf("Hai scritto tu" to f.opened, "Ha risposto" to f.replied, "20+ messaggi" to f.talked, "Vedersi (stima)" to f.date)
-    Column(verticalArrangement = Arrangement.spacedBy(Space.s3)) {
-        steps.forEachIndexed { i, (label, v) ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(label, style = Type.label.copy(color = c.ink), maxLines = 1, modifier = Modifier.width(112.dp))
-                Box(Modifier.weight(1f).height(12.dp).clip(RoundedCornerShape(4.dp)).background(c.surface2)) {
-                    val w = if (f.opened > 0) v.toFloat() / f.opened else 0f
-                    if (w > 0) Box(Modifier.fillMaxWidth(w).height(12.dp).clip(RoundedCornerShape(4.dp)).background(c.seriesMe))
-                }
-                Row(Modifier.width(72.dp).padding(start = Space.s2), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                    Text(n(v), style = Type.label.copy(color = c.ink))
-                    if (i > 0) { HGap(Space.s1); Text(pct(if (steps[i - 1].second > 0) v.toDouble() / steps[i - 1].second else null), style = Type.tiny.copy(color = c.ink2)) }
-                }
-            }
-        }
-        Text((if (f.theyOpened > 0) "Altre ${n(f.theyOpened)} chat le hanno aperte loro. " else "") +
-            "\"Vedersi\" cerca parole come caffè, usciamo, ci vediamo, numero nei primi messaggi: è approssimativo.",
-            style = Type.small.copy(fontSize = 12.5.sp, color = c.ink2))
-    }
-}
-
-@Composable
 private fun GirlsFunnelChart(steps: List<com.malmostosa.core.GirlsFunnel.Step>?) {
     val c = LocalMalm.current
     if (steps == null) { Text("Calcolo…", style = Type.small.copy(color = c.ink2)); return }
@@ -617,10 +590,19 @@ private fun MalamentePanel(verdicts: List<Verdicts.Verdict>, onOpen: (String) ->
             if (why.isNotEmpty()) Text("Quando sei ${pf.myLabel("malmostosa")}: ${why.joinToString(", ")}.", style = Type.small.copy(color = c.ink2))
         }
     }
-    // how far to the next level, with a tip that does not take you too seriously
+    // the label you get, and how far you are from the top: malamente (or malmostosa) is the goal here
+    val good = judged.filter { it.meLabel != "malmostosa" }.flatMap { it.meReasons }.groupingBy { it }.eachCount()
+        .entries.sortedByDescending { it.value }.take(2).map { it.key }
+    val top = pf.myLabel("malmostosa")
     Gap(Space.s4)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("La tua etichetta", style = Type.small.copy(color = c.ink2), modifier = Modifier.weight(1f))
+        Text(pf.myLabel(overall).replaceFirstChar { it.uppercase() }, style = Type.label.copy(color = c.onPink),
+            modifier = Modifier.clip(RoundedCornerShape(50)).background(c.pink).padding(horizontal = Space.s3, vertical = Space.s1))
+    }
+    Gap(Space.s3)
     Row(verticalAlignment = Alignment.Bottom) {
-        Text(next.label?.let { "Prossimo livello: ${pf.myLabel(it)}" } ?: "Livello massimo", style = Type.label.copy(color = c.ink), modifier = Modifier.weight(1f))
+        Text("Quanto sei ${top}", style = Type.label.copy(color = c.ink), modifier = Modifier.weight(1f))
         Text("${Math.round(next.progress * 100)}%", style = Type.label.copy(color = c.pinkInk))
     }
     Gap(Space.s2)
@@ -628,8 +610,9 @@ private fun MalamentePanel(verdicts: List<Verdicts.Verdict>, onOpen: (String) ->
         Box(Modifier.fillMaxWidth(next.progress.coerceIn(0.03f, 1f)).height(12.dp).clip(RoundedCornerShape(6.dp)).background(c.pink))
     }
     Gap(Space.s2)
-    if (next.label != null) Text("Ti ${if (next.chats == 1) "manca una chat" else "mancano ${n(next.chats)} chat"} in cui fare meglio.", style = Type.small.copy(color = c.ink2))
-    tips(overall, why, pf).forEach { Gap(Space.s1); Text("· $it", style = Type.small.copy(color = c.pinkInk)) }
+    Text(next.label?.let { "Prossima tappa: ${pf.myLabel(it)}. Ti ${if (next.chats == 1) "manca una chat" else "mancano ${n(next.chats)} chat"} da trattare peggio." }
+        ?: "Sei ${top} a tutti gli effetti. Missione compiuta.", style = Type.small.copy(color = c.ink2))
+    tips(overall, good, pf).forEach { Gap(Space.s1); Text("· $it", style = Type.small.copy(color = c.pinkInk)) }
     Gap(Space.s3)
     LineButton("Condividi il recap") {
         Recap.share(ctx, pf, Recap.Data(overall, mal, mis, pre, why, next.label, next.progress))
@@ -658,23 +641,26 @@ private fun MalamentePanel(verdicts: List<Verdicts.Verdict>, onOpen: (String) ->
     if (list.size > 6) { Gap(Space.s2); LineButton(if (all) "Mostra meno" else "Mostra ${pf.t("tutte", "tutti")} (${n(list.size)})", onClick = { all = !all }) }
 }
 
-/** Tips for the next level, one per reason the owner gets the bad label, plus one for where they stand. Ironic on purpose. */
-private fun tips(overall: String, why: List<String>, p: com.malmostosa.core.Profile): List<String> {
-    val byReason = why.mapNotNull { r ->
+/** Tips to become more malamente, from what you still do too well. Ironic on purpose: nobody should follow them. */
+private fun tips(overall: String, good: List<String>, p: com.malmostosa.core.Profile): List<String> {
+    val top = p.myLabel("malmostosa")
+    val byHabit = good.mapNotNull { r ->
         when {
-            r.startsWith("scrivi poco") -> "Scrivi poco. I messaggi sono gratis: abbiamo controllato."
-            r.startsWith("la conversazione la porta avanti") -> "La conversazione la porta avanti ${p.lei}. Una domanda ogni tanto non ti farà male, promesso."
-            r.startsWith("chiudi tu") -> "Chiudi tu le conversazioni. Non è una gara a chi sparisce per primo."
-            r.startsWith("rispondi a monosillabi") -> "Rispondi a monosillabi. «ok» non è una risposta, è una resa."
+            r.startsWith("scrivi tanto") -> "Scrivi troppo. Un vero ${top} risponde «ok» e sparisce per tre giorni."
+            r.startsWith("la conversazione la porti avanti tu") -> "Porti avanti tu la conversazione. Smetti di fare domande: che si arrangi."
+            r.startsWith("lasci a") -> "Lasci a ${p.lei} l'ultima parola. Chiudi tu, possibilmente con un like."
+            r.startsWith("rispondi con frasi vere") -> "Rispondi con frasi intere. Bastano «ahah» e un'emoji a caso."
+            r.startsWith("rispondi alle sue storie") -> "Rispondi alle sue storie. Guardale e basta, è più ${top}."
+            r.contains("mandi post e reel") -> "Mandi reel. Troppo interesse: rischi di sembrare simpatic${p.i("a", "o")}."
             else -> null
         }
     }
     val general = when (overall) {
-        "malmostosa" -> "Il telefono funziona anche per rispondere, non solo per guardare le storie."
-        "misteriosa" -> "Sei a metà strada: un filo di entusiasmo in più e sali di livello."
-        else -> "Sei ${p.myLabel("preciosa")}. Adesso non montarti la testa."
+        "preciosa" -> "Sei ${p.myLabel("preciosa")}: tutti ti vogliono bene. Inaccettabile."
+        "misteriosa" -> "Sei a metà strada: ancora qualche visualizzato senza risposta e ci sei."
+        else -> "Sei ${top} doc. Ricorda: è satira, rispondi a chi ti piace."
     }
-    return (byReason + general).take(3)
+    return (byHabit + general).take(3)
 }
 
 private fun redFlagNote(p: com.malmostosa.core.Profile): String {

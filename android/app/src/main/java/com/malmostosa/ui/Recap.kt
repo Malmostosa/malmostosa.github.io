@@ -98,7 +98,7 @@ object Recap {
         val bar = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = pink }
         cv.drawRoundRect(80f, y, W - 80f, y + 34f, 17f, 17f, track)
         cv.drawRoundRect(80f, y, 80f + (W - 160f) * d.progress.coerceIn(0.04f, 1f), y + 34f, 17f, 17f, bar)
-        y = block(d.next?.let { "${Math.round(d.progress * 100)}% verso ${p.myLabel(it)}" } ?: "Livello massimo raggiunto", 80f, y + 54f, tp(text, 40f, ink2))
+        y = block("${p.myLabel("malmostosa").replaceFirstChar { it.uppercase() }} al ${Math.round(d.progress * 100)}%", 80f, y + 54f, tp(text, 40f, ink2))
 
         block("Misurato sulle mie chat di Instagram, sul telefono, con Malmostosa.", 80f, H - 130f, tp(text, 34f, ink2))
         return bmp

@@ -38,14 +38,15 @@ class FunnelTest {
         assertEquals(2, GirlsFunnel.compute(data(silent, short, good), setOf("a", "b"), null)[0].n)
     }
 
-    @Test fun the_next_level_counts_the_chats_to_move_up() {
-        assertEquals("malmostosa", MyLevel.overall(5, 1, 1))
-        val n = MyLevel.next(5, 1, 1)
+    @Test fun the_level_climbs_toward_malmostosa() {
+        assertEquals("preciosa", MyLevel.overall(1, 1, 5))
+        val n = MyLevel.next(1, 1, 5)
         assertEquals("misteriosa", n.label)
-        assertEquals(2, n.chats)          // 3,3,1: no longer more malmostose than misteriose
-        assertEquals("preciosa", MyLevel.next(0, 4, 2).label)
-        assertEquals(2, MyLevel.next(0, 4, 2).chats)   // 0,2,4
-        assertEquals(null, MyLevel.next(0, 1, 5).label)
+        assertEquals(2, n.chats)          // 1,3,3: no longer more preciose than misteriose
+        assertEquals("malmostosa", MyLevel.next(2, 4, 0).label)
+        assertEquals(2, MyLevel.next(2, 4, 0).chats)   // 4,2,0
+        assertEquals(null, MyLevel.next(5, 1, 0).label)
+        assertEquals(0.5f, MyLevel.next(2, 4, 2).progress, 0.001f)   // (2 + 4/2) / 8
     }
 
     /** Draws the shareable recap for both profiles, to look at (build/screenshots). */
