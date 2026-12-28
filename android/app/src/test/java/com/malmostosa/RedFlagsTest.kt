@@ -51,7 +51,7 @@ class RedFlagsTest {
     @Test fun labels_by_profile() {
         val p = Profile(me = Sex.F, them = Sex.M)
         assertEquals("malamente", p.label("malmostosa")); assertEquals("precioso", p.label("preciosa"))
-        assertEquals("malmostosa", p.myLabel("malmostosa")); assertEquals("Malmostosa", p.myTitle)
+        assertEquals("malmostosa", p.myLabel("malmostosa")); assertEquals("Sei una Malmostosa?", p.myTitle)
         assertEquals("malamente", Profile.DEFAULT.myLabel("malmostosa")); assertEquals("preciose", Profile.DEFAULT.labels("preciosa"))
     }
 }

@@ -83,6 +83,15 @@ fun StatsScreen(vm: AppViewModel, l: Loaded, onOpenContact: () -> Unit) {
     var whoOpen by rememberSaveable { mutableStateOf(false) }
     val countedN = remember(l, labels) { l.data.chats.count { vm.counted(l, it.id) } }
     val shown = if (only) marked else l.analytics
+    val links by vm.links.collectAsState()
+    val chosen by vm.manualLinks.collectAsState()
+    var linkingId by rememberSaveable { mutableStateOf<String?>(null) }
+    linkingId?.let { id ->
+        l.data.chats.firstOrNull { it.id == id }?.let { ch ->
+            LinkPicker(l.data, ch, links[id], onPick = { vm.setLink(id, it); linkingId = null }, onBack = { linkingId = null })
+            return
+        }
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Space.s4)) {
         if (l.demo) { DemoBanner(); Gap(Space.s4) }
         val a = shown ?: l.analytics
@@ -142,6 +151,14 @@ fun StatsScreen(vm: AppViewModel, l: Loaded, onOpenContact: () -> Unit) {
         Gap(Space.s4)
         Panel("Red flag", note = redFlagNote(pf)) {
             RedFlagList(a.redFlags) { vm.focusContact.value = it; onOpenContact() }
+        }
+        Gap(Space.s4)
+        // chats that count but aren't tied to an Instagram account yet ("" = you said: none of these)
+        val unlinked = remember(l, labels, links, chosen) {
+            l.data.chats.filter { vm.counted(l, it.id) && it.id !in links && it.id !in chosen }.sortedByDescending { it.messages.size }
+        }
+        Panel("Chat senza profilo", note = "Chat che contano, ma l'export non dice a quale account Instagram corrispondono. Collegale per vedere chi ti segue, chi hai perso e cosa fa fuori dalla chat.") {
+            UnlinkedList(l, unlinked) { linkingId = it }
         }
         Gap(Space.s7)
     }
@@ -591,4 +608,26 @@ private fun redFlagNote(p: com.malmostosa.core.Profile): String {
     val tail = if (p == com.malmostosa.core.Profile.DEFAULT) " Nelle tue chat bro e fra compaiono più spesso in quelle andate bene: da soli non bastano, guarda il contesto."
         else " Da sole queste parole non bastano: guarda il contesto."
     return "Nei suoi messaggi: " + parts.joinToString(", ") + "." + tail
+}
+
+@Composable
+private fun UnlinkedList(l: Loaded, chats: List<com.malmostosa.core.Chat>, onLink: (String) -> Unit) {
+    val c = LocalMalm.current
+    val pf = LocalProfile.current
+    var all by rememberSaveable { mutableStateOf(false) }
+    if (chats.isEmpty()) { Text("${pf.t("Tutte collegate", "Tutti collegati")}.", style = Type.small.copy(color = c.ink2)); return }
+    Text("${chats.size} da collegare", style = Type.label.copy(color = c.pinkInk))
+    Gap(Space.s2)
+    (if (all) chats else chats.take(8)).forEach { ch ->
+        val guess = remember(l.data, ch.id) { com.malmostosa.core.Links.candidates(l.data, ch, 1).firstOrNull() }
+        Row(Modifier.fillMaxWidth().padding(vertical = Space.s2), verticalAlignment = Alignment.CenterVertically) {
+            Avatar(ch.name, 36.dp); HGap(Space.s3)
+            Column(Modifier.weight(1f)) {
+                Text(ch.name, style = Type.label.copy(color = c.ink), maxLines = 1)
+                Text("${ch.messages.size} messaggi" + (guess?.let { " · forse @$it" } ?: ""), style = Type.tiny.copy(color = c.ink2))
+            }
+            LineButton("Collega") { onLink(ch.id) }
+        }
+    }
+    if (chats.size > 8) LineButton(if (all) "Mostra meno" else "Mostra tutte (${chats.size})", modifier = Modifier.padding(top = Space.s2)) { all = !all }
 }

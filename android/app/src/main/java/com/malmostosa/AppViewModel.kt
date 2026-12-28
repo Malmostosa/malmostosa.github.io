@@ -134,7 +134,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** chat id -> username chosen by hand or read from a screenshot ("" = none of these). Stays on this phone. */
-    private val manualLinks = MutableStateFlow(
+    val manualLinks = MutableStateFlow(
         prefs.getStringSet("links", emptySet())!!.mapNotNull { e -> e.split('\t').takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap(),
     )
     /** chat id -> Instagram username: automatic matches plus the ones set by hand or by screenshots. */

@@ -31,7 +31,7 @@ data class Profile(val me: Sex = Sex.M, val them: Sex = Sex.F) {
     fun labels(key: String) = if (f) PLURAL_F[key] ?: key else PLURAL_M[key] ?: key
     fun myLabel(key: String) = if (iF) key else MALE[key] ?: key
     /** Title of the section that judges the owner. */
-    val myTitle get() = i("Malmostosa", "Malamente")
+    val myTitle get() = i("Sei una Malmostosa?", "Sei un Malamente?")
 
     companion object {
         val DEFAULT = Profile()

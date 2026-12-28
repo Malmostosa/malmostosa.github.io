@@ -37,13 +37,13 @@ import java.util.Locale
 private data class Group(val label: String, val title: String, val note: String, val mood: Mood)
 
 private fun groups(p: com.malmostosa.core.Profile) = listOf(
+    Group("malmostosa", p.labels("malmostosa"), "${p.t("Chiuse", "Chiusi")} in chat: scrivono poco, lasciano fare tutto a te.", Mood.GRUMPY),
     Group("preciosa", p.labels("preciosa"), "Rispondono bene e ci mettono del loro: approfondisci la conoscenza.", Mood.PRECIOSA),
     Group("misteriosa", p.labels("misteriosa"), "Segnali misti, o troppo pochi messaggi per dire.", Mood.SMILE),
-    Group("malmostosa", p.labels("malmostosa"), "${p.t("Chiuse", "Chiusi")} in chat: scrivono poco, lasciano fare tutto a te.", Mood.GRUMPY),
 )
 private val MONTH = DateTimeFormatter.ofPattern("MMM yyyy", Locale.ITALIAN)
 
-/** The chats that count, by how much she invests: preciose, misteriose, malmostose. */
+/** "Malmostometro": the chats that count, by how much she invests: malmostose, preciose, misteriose. */
 @Composable
 fun GirlsScreen(vm: AppViewModel, l: Loaded, onOpenContact: () -> Unit) {
     val c = LocalMalm.current
@@ -55,29 +55,9 @@ fun GirlsScreen(vm: AppViewModel, l: Loaded, onOpenContact: () -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(Space.s4)) {
         if (l.demo) item { DemoBanner(); Gap(Space.s4) }
         item {
-            ScreenTitle("${pf.t("Le", "I")} ${pf.girls}", "Quanto ci mettono in chat con te, nell'ultimo mese. Con chi hai scritto poco di recente conta lo storico.")
+            ScreenTitle("Malmostometro", "Quanto ci mettono in chat con te, nell'ultimo mese. Con chi hai scritto poco di recente conta lo storico.")
         }
         if (list == null) { item { Text("Un attimo…", style = Type.small.copy(color = c.ink2)) }; return@LazyColumn }
-        // who to write to again: preciose and misteriose quiet for 1-4 weeks
-        val now = System.currentTimeMillis()
-        val again = com.malmostosa.core.Recontact.compute(l.data, list, now, ZoneId.systemDefault())
-        item(key = "again-h") {
-            Text("Da ricontattare", style = Type.title.copy(fontSize = 22.sp, color = c.ink))
-            Gap(Space.s1)
-            val end = com.malmostosa.core.Stats.exportEnd(l.data, now)
-            val stale = now - end > 7L * 24 * 3_600_000
-            Text("${pf.labels("preciosa").replaceFirstChar { it.uppercase() }} e ${pf.labels("misteriosa")} con la chat ferma da 1 a 4 settimane, e quando di solito scrivono." +
-                (if (stale) " Conta dagli ultimi messaggi che l'app conosce (${DAY.format(Instant.ofEpochMilli(end).atZone(ZoneId.systemDefault()))}): se vi siete scritti dopo, aggiorna con uno screenshot o un export." else ""),
-                style = Type.small.copy(color = c.ink2))
-            Gap(Space.s2)
-            if (again.isEmpty()) Text("${pf.t("Nessuna", "Nessuno")}, per ora.", style = Type.small.copy(color = c.ink2))
-        }
-        items(again, key = { "a-${it.verdict.id}" }) { a ->
-            val extra = "ferma da ${a.days} giorni · " + (if (a.lastMine) "l'ultimo è tuo: riprova con leggerezza" else "l'ultimo è suo: tocca a te") +
-                (a.when_?.let { " · scrive soprattutto $it" } ?: "")
-            VerdictRow(a.verdict, extra = extra, reasons = false) { vm.focusContact.value = a.verdict.id; onOpenContact() }
-        }
-        item(key = "again-gap") { Gap(Space.s6) }
         for (g in groups(pf)) {
             // recent first, then the ones judged on their history; chats with too few messages folded away
             val inGroup = list.filter { it.label == g.label }
@@ -121,7 +101,7 @@ fun GirlsScreen(vm: AppViewModel, l: Loaded, onOpenContact: () -> Unit) {
     }
 }
 
-private val DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ITALIAN)
+internal val DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ITALIAN)
 
 private class Chances(l: Loaded, list: List<Verdict>, links: Map<String, String>) {
     val noFollowData = l.data.followers.isEmpty() && l.data.following.isEmpty()
@@ -164,7 +144,7 @@ private fun GroupHeader(g: Group, n: Int) {
 }
 
 @Composable
-private fun VerdictRow(v: Verdict, extra: String? = null, reasons: Boolean = true, onClick: () -> Unit) {
+internal fun VerdictRow(v: Verdict, extra: String? = null, reasons: Boolean = true, onClick: () -> Unit) {
     val c = LocalMalm.current
     val pf = LocalProfile.current
     val recent = System.currentTimeMillis() - v.last < 30L * 24 * 3_600_000

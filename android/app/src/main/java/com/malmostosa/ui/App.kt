@@ -76,7 +76,8 @@ enum class Tab(val icon: List<String>) {
     REPLY(Icons.chat), GIRLS(Icons.heart), LOVE(Icons.spark), STATS(Icons.chart), MALM(Icons.sulk);
 
     fun label(p: com.malmostosa.core.Profile) = when (this) {
-        REPLY -> "Rispondi"; GIRLS -> p.girlsCap; LOVE -> p.love; STATS -> "Analytics"; MALM -> p.liars
+        // "Malmostometro" is too long for one line: break it where it reads well
+        REPLY -> "Rispondi"; GIRLS -> "Malmosto-\nmetro"; LOVE -> p.love; STATS -> "Analytics"; MALM -> p.liars
     }
 }
 

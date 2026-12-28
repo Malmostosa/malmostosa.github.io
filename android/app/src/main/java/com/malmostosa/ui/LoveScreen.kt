@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,15 +45,20 @@ import java.util.Locale
 
 private val WHEN = DateTimeFormatter.ofPattern("MMM yyyy", Locale.ITALIAN)
 
-/** "Falla innamorarla": the steps of falling for someone, each with the owner's real lines that worked. */
+/** "Falla innamorarla": a dashboard of the steps, from the chats to pick up again (0) to the proposal (5).
+ *  Closed, a step shows only its numbers; open, its notes and the owner's real lines that worked. */
 @Composable
 fun LoveScreen(vm: AppViewModel, l: Loaded, onUseDraft: () -> Unit) {
     val c = LocalMalm.current
     val pf = LocalProfile.current
     val r by vm.phases.collectAsState()
-    var phase by rememberSaveable { mutableStateOf(Phases.Phase.HOOK) }
+    val verdicts by vm.verdicts.collectAsState()
+    var open by rememberSaveable { mutableStateOf(listOf<Int>()) }
+    fun toggle(i: Int) { open = if (i in open) open - i else open + i }
     var copied by rememberSaveable { mutableStateOf<String?>(null) }
     val clip = LocalClipboardManager.current
+    val now = remember { System.currentTimeMillis() }
+    val again = remember(l.data, verdicts) { verdicts?.let { com.malmostosa.core.Recontact.compute(l.data, it, now, ZoneId.systemDefault()) } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(Space.s4)) {
         if (l.demo) item { DemoBanner(); Gap(Space.s4) }
         item {
@@ -61,47 +67,107 @@ fun LoveScreen(vm: AppViewModel, l: Loaded, onUseDraft: () -> Unit) {
                 HGap(Space.s3)
                 Column(Modifier.padding(bottom = Space.s2)) {
                     Text(pf.love, style = Type.title.copy(fontSize = 24.sp, color = c.ink))
-                    Text("Le chat che negli ultimi ${Phases.YEARS} anni sono andate avanti, fase per fase. Tocca una tua frase evidenziata per copiarla.",
+                    Text("Le chat che negli ultimi ${Phases.YEARS} anni sono andate avanti, fase per fase. Tocca una fase per aprirla.",
                         style = Type.small.copy(color = c.ink2))
                 }
             }
             Gap(Space.s4)
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.s2)) {
-                Phases.Phase.entries.forEachIndexed { i, ph -> LineButton("${i + 1} · ${ph.title(pf)}", active = ph == phase) { phase = ph } }
-            }
-            Gap(Space.s4)
-            Text("${Phases.Phase.entries.indexOf(phase) + 1}. ${phase.title(pf)}", style = Type.brush.copy(fontSize = 30.sp, color = c.ink))
-            Text(phase.note(pf), style = Type.small.copy(color = c.ink2))
-            Gap(Space.s2)
             copied?.let { Text("Copiata: «${it.take(40)}»", style = Type.tiny.copy(color = c.pinkInk)); Gap(Space.s2) }
         }
+
+        // 0: who to write to again: preciose and misteriose quiet for 1-4 weeks
+        item(key = "s0") {
+            StepCard(0, "Da ricontattare", 0 in open, { toggle(0) }) {
+                if (again == null) Text("Un attimo…", style = Type.small.copy(color = c.ink2))
+                else BigStat("${again.size}", "da ricontattare: parti da qui")
+                if (0 in open) {
+                    val end = Stats.exportEnd(l.data, now)
+                    val stale = now - end > 7L * 24 * 3_600_000
+                    Gap(Space.s2)
+                    Text("${pf.labels("preciosa").replaceFirstChar { it.uppercase() }} e ${pf.labels("misteriosa")} con la chat ferma da 1 a 4 settimane, e quando di solito scrivono." +
+                        (if (stale) " Conta dagli ultimi messaggi che l'app conosce (${DAY.format(Instant.ofEpochMilli(end).atZone(ZoneId.systemDefault()))}): se vi siete scritti dopo, aggiorna con uno screenshot o un export." else ""),
+                        style = Type.small.copy(color = c.ink2))
+                }
+            }
+        }
+        if (0 in open && again != null) {
+            if (again.isEmpty()) item { Text("${pf.t("Nessuna", "Nessuno")}, per ora.", style = Type.small.copy(color = c.ink2)) }
+            items(again, key = { "a-${it.verdict.id}" }) { a ->
+                val extra = "ferma da ${a.days} giorni · " + (if (a.lastMine) "l'ultimo è tuo: riprova con leggerezza" else "l'ultimo è suo: tocca a te") +
+                    (a.when_?.let { " · scrive soprattutto $it" } ?: "")
+                VerdictRow(a.verdict, extra = extra, reasons = false) { vm.focusContact.value = a.verdict.id; onUseDraft() }
+            }
+        }
+        item(key = "g0") { Gap(Space.s3) }
+
+        // 1-5: the steps, each with its numbers (developed chats against chats that died before 20 messages)
         val res = r
-        if (res == null) { item { Text("Un attimo…", style = Type.small.copy(color = c.ink2)) }; return@LazyColumn }
-        // the numbers that matter for this step: developed chats against chats that died before 20 messages
-        item {
-            val facts = when (phase) {
-                Phases.Phase.HOOK -> res.facts.take(1)
-                Phases.Phase.FIRST_TALK -> res.facts.filter { it.label.startsWith("domande da colloquio") }
-                Phases.Phase.SHE_ANSWERS -> res.facts.drop(1).filter { !it.label.startsWith("domande da colloquio") }
-                Phases.Phase.REHOOK, Phases.Phase.PROPOSAL -> emptyList()
+        Phases.Phase.entries.forEachIndexed { idx, ph ->
+            val i = idx + 1
+            val examples = res?.examples?.get(ph).orEmpty().take(30)
+            item(key = "s$i") {
+                StepCard(i, ph.title(pf), i in open, { toggle(i) }) {
+                    if (res == null) { Text("Un attimo…", style = Type.small.copy(color = c.ink2)); return@StepCard }
+                    val facts = when (ph) {
+                        Phases.Phase.HOOK -> res.facts.take(1)
+                        Phases.Phase.FIRST_TALK -> res.facts.filter { it.label.startsWith("domande da colloquio") }
+                        Phases.Phase.SHE_ANSWERS -> res.facts.drop(1).filter { !it.label.startsWith("domande da colloquio") }
+                        Phases.Phase.REHOOK, Phases.Phase.PROPOSAL -> emptyList()
+                    }
+                    when {
+                        facts.isNotEmpty() -> FactsCard(facts, res.developed, res.died)
+                        ph == Phases.Phase.PROPOSAL && res.proposalAt != null -> BigStat("n. ${res.proposalAt}", "il messaggio della prima proposta, nelle chat andate avanti")
+                        else -> BigStat("${examples.size}", if (examples.size == 1) "esempio dalle tue chat" else "esempi dalle tue chat")
+                    }
+                    if (i in open) {
+                        Gap(Space.s2)
+                        Text(ph.note(pf), style = Type.small.copy(color = c.ink2))
+                        when (ph) {
+                            Phases.Phase.FIRST_TALK -> Tip("Evita il colloquio («di dove sei», «cosa studi»): nelle chat morte quelle domande sono il triplo.")
+                            Phases.Phase.SHE_ANSWERS -> Tip("Se nei primi messaggi ${pf.lei} risponde presto, ti fa domande e riapre ${pf.lei} la chat, sei sulla strada giusta: è quello che hanno in comune le chat andate avanti.")
+                            Phases.Phase.PROPOSAL -> if (res.proposalAt != null) Tip("Non c'è fretta, conta il momento.")
+                            else -> {}
+                        }
+                    }
+                }
             }
-            if (facts.isNotEmpty()) FactsCard(facts, res.developed, res.died)
-            when (phase) {
-                Phases.Phase.FIRST_TALK -> Tip("Evita il colloquio («di dove sei», «cosa studi»): nelle chat morte quelle domande sono il triplo.")
-                Phases.Phase.SHE_ANSWERS -> Tip("Se nei primi messaggi ${pf.lei} risponde presto, ti fa domande e riapre ${pf.lei} la chat, sei sulla strada giusta: è quello che hanno in comune le chat andate avanti.")
-                Phases.Phase.PROPOSAL -> res.proposalAt?.let { Tip("Nelle chat andate avanti la prima proposta è arrivata, a metà strada, intorno al messaggio n. $it: non c'è fretta, conta il momento.") }
-                else -> {}
+            if (i in open && res != null) {
+                if (ph != Phases.Phase.SHE_ANSWERS && examples.isEmpty()) item { Text("Nessun esempio per questa fase, per ora.", style = Type.small.copy(color = c.ink2)) }
+                items(examples, key = { "${ph.name}-${it.chatId}-${it.ts}" }) { e ->
+                    ExampleCard(e,
+                        onCopy = { t -> clip.setText(AnnotatedString(t)); copied = t },
+                        onUse = { t -> vm.draftRequest.value = t; onUseDraft() })
+                    Gap(Space.s4)
+                }
             }
-            Gap(Space.s3)
+            item(key = "g$i") { Gap(Space.s3) }
         }
-        val list = res.examples[phase].orEmpty().take(30)
-        if (phase != Phases.Phase.SHE_ANSWERS && list.isEmpty()) item { Text("Nessun esempio per questa fase, per ora.", style = Type.small.copy(color = c.ink2)) }
-        items(list, key = { "${phase.name}-${it.chatId}-${it.ts}" }) { e ->
-            ExampleCard(e,
-                onCopy = { t -> clip.setText(AnnotatedString(t)); copied = t },
-                onUse = { t -> vm.draftRequest.value = t; onUseDraft() })
-            Gap(Space.s4)
+    }
+}
+
+/** One step of the dashboard: number, title, its numbers; tap the header to open or close it. */
+@Composable
+private fun StepCard(n: Int, title: String, open: Boolean, onToggle: () -> Unit, content: @Composable () -> Unit) {
+    val c = LocalMalm.current
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.dp, if (open) c.pink else c.line, RoundedCornerShape(18.dp))) {
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onToggle).padding(start = Space.s4, end = Space.s4, top = Space.s3),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text("$n", style = Type.paint.copy(fontSize = 34.sp, lineHeight = 36.sp, color = c.pinkInk))
+            HGap(Space.s3)
+            Text(title, style = Type.brush.copy(fontSize = 26.sp, color = c.ink), modifier = Modifier.weight(1f))
+            Text(if (open) "Chiudi" else "Apri", style = Type.tiny.copy(color = c.ink2))
         }
+        Column(Modifier.fillMaxWidth().padding(start = Space.s4, end = Space.s4, top = Space.s2, bottom = Space.s4)) { content() }
+    }
+}
+
+@Composable
+private fun BigStat(value: String, label: String) {
+    val c = LocalMalm.current
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(value, style = Type.paint.copy(fontSize = 28.sp, lineHeight = 30.sp, color = c.pinkInk))
+        HGap(Space.s2)
+        Text(label, style = Type.small.copy(color = c.ink2), modifier = Modifier.padding(bottom = 3.dp))
     }
 }
 

@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/hero.png" alt="Quattro schermate dell'app: Rispondi, Analytics, Falla innamorarla, Mentirose" width="100%">
+  <img src="docs/img/hero.png" alt="Quattro schermate dell'app: Rispondi, Malmostometro, Falla innamorarla, Analytics" width="100%">
 </p>
 
 ---
@@ -25,15 +25,15 @@ Scarichi da Instagram l'export delle tue informazioni, lo apri in Malmostosa e l
 
 | | |
 |---|---|
-| **Rispondi** | Incolli il messaggio che ti è arrivato e scegli la chat. L'app ti mostra come sta andando e prepara un testo per Gemini, senza nomi né username, per avere tre risposte nel tuo stile. Il testo lo vedi prima e lo mandi tu. |
-| **Ragazze / Ragazzi** | Ogni chat ha un verdetto: *preciosa*, *misteriosa* o *malmostosa*, con i motivi. Quanto ti risponde, dopo quanto, chi scrive per primo. |
-| **Falla innamorarla** | Le chat andate avanti negli ultimi tre anni, divise per fasi: l'aggancio, la prima chiacchierata, l'uscita. Cosa ha funzionato davvero, con le tue frasi. |
-| **Analytics** | Messaggi al mese, quando scrivi, tempi di risposta, chi ti cerca, chat lasciate in sospeso, parole ed emoji più usate, red flag. |
+| **Rispondi** | Incolli il messaggio che ti è arrivato, o alleghi lo screenshot della chat, e scegli il contatto. L'app ti mostra come sta andando e prepara un testo per Gemini, senza nomi né username, per avere tre risposte nel tuo stile. Il testo lo vedi prima e lo mandi tu. |
+| **Malmostometro** | Ogni chat ha un verdetto: *malmostosa*, *preciosa* o *misteriosa*, con i motivi. Quanto ti risponde, dopo quanto, chi scrive per primo. |
+| **Falla innamorarla** | Una dashboard a fasi: si parte da chi ricontattare (fase 0), poi l'aggancio, la prima chiacchierata, l'uscita. Ogni fase chiusa mostra i suoi numeri, aperta le tue frasi che hanno funzionato davvero. |
+| **Analytics** | Messaggi al mese, quando scrivi, tempi di risposta, chi ti cerca, chat lasciate in sospeso, red flag, e le chat da collegare al loro profilo Instagram. |
 | **Mentirose** | Gli account che segui e che non ti seguono, dai più recenti. |
 
 <p align="center">
   <img src="docs/img/dark_3d_malamente.png" alt="Sezione Malamente" width="24%">
-  <img src="docs/img/dark_5_ragazze.png" alt="Elenco delle ragazze con il verdetto" width="24%">
+  <img src="docs/img/dark_8b_da_ricontattare.png" alt="Falla innamorarla con la fase 0 aperta" width="24%">
   <img src="docs/img/dark_2_risposte.png" alt="Rispondi con il messaggio incollato" width="24%">
   <img src="docs/img/dark_5_impostazioni.png" alt="Impostazioni" width="24%">
 </p>
