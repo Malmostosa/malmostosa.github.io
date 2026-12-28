@@ -1,16 +1,29 @@
-// Port of Recap.kt: the shareable recap of "Sei un Malamente?", a 1080x1920 story drawn on the device (no network)
-// and handed to the share sheet. Only the owner's own counts and label go in it: no names, no messages.
+// Port of Recap.kt: the shareable recap of "Sei un Malamente?", a 1080x1920 story drawn on the device (no network), on
+// a black or white ground, previewed, then handed to the share sheet. It points back to Malmostosa three ways: the
+// wordmark, a QR code to the site and the address in words; the link also goes to the clipboard, for Instagram's link
+// sticker. Only the owner's own counts and label go in it: no names, no messages.
 import logoUrl from '../../../site/img/logo.png';
 import mascotSvg from '../../../site/img/malmostosa.svg?raw';
 import type { Profile } from '../core/profile';
+import { qrRects, SITE, SITE_SHORT } from '../core/qr';
 import { capitalize } from '../core/util';
-import { lineButton } from './brand';
+import { choice, lineButton, paintButton } from './brand';
 import { h } from './dom';
 
 export interface RecapData { label: string; mal: number; mis: number; pre: number; why: string[]; next: string | null; progress: number }
 
 const W = 1080, H = 1920;
-const PINK = '#FF2E88', INK = '#F3EEF0', INK2 = '#A79DA2', BG = '#090909';
+
+interface Look { bg: string; surface: string; ink: string; ink2: string; pink: string; band: string; onBand: string; track: string }
+const DARK: Look = { bg: '#090909', surface: '#1B181A', ink: '#F3EEF0', ink2: '#A79DA2', pink: '#FF2E88', band: '#E8106E', onBand: '#090909', track: '#2A2629' };
+const LIGHT: Look = { bg: '#F7F3F5', surface: '#FFFFFF', ink: '#161214', ink2: '#675C62', pink: '#C4095B', band: '#E8106E', onBand: '#090909', track: '#E4D9DF' };
+
+const PAINT = '"Rubik Wet Paint", sans-serif', BRUSH = '"Nanum Brush Script", cursive', TEXT = '"Montserrat", sans-serif';
+
+/** "scrivi poco" said by the owner about themself: "scrivo poco". */
+export function firstPerson(reason: string): string {
+  return reason.replaceAll('scrivi', 'scrivo').replaceAll('chiudi tu', 'chiudo io').replaceAll('rispondi', 'rispondo');
+}
 
 function image(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -21,20 +34,27 @@ function image(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** The owner's own figure, as a standalone SVG: arms crossed (girl) or grumpy at the phone (boy). */
-async function mascotImage(boy: boolean, strokeWidth: number): Promise<HTMLImageElement> {
+/** The owner's own figure, as a standalone SVG: boy malamente or girl grumpy. */
+async function mascotImage(boy: boolean, k: Look, strokeWidth: number): Promise<HTMLImageElement> {
   const symbols = mascotSvg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/<use [^>]*\/>/g, '');
   const ids = boy ? ['m-malamente-fill', 'm-malamente-body', 'm-malamente'] : ['m-fill', 'm-body', 'm-grumpy'];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 707 952" width="707" height="952" color="${PINK}" stroke-width="${strokeWidth}">${symbols}` +
-    `<use href="#${ids[0]}" color="${BG}"/><use href="#${ids[1]}"/><use href="#${ids[2]}"/></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 707 952" width="707" height="952" color="${k.pink}" stroke-width="${strokeWidth}">${symbols}` +
+    `<use href="#${ids[0]}" color="${k.bg}"/><use href="#${ids[1]}"/><use href="#${ids[2]}"/></svg>`;
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try { return await image(url); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+}
+
+function round(cv: CanvasRenderingContext2D, x: number, y: number, w: number, hh: number, r: number, color: string) {
+  cv.fillStyle = color;
+  cv.beginPath();
+  cv.roundRect(x, y, w, hh, r);
+  cv.fill();
 }
 
 /** Wraps text into lines that fit [width]; draws them from [y] (top) and returns the y below the block. */
 function block(cv: CanvasRenderingContext2D, s: string, x: number, y: number, font: string, size: number, color: string, width = W - 160): number {
   cv.font = font; cv.fillStyle = color; cv.textBaseline = 'top';
-  const lh = size * 1.3;
+  const lh = size * 1.25;
   for (const para of s.split('\n')) {
     let line = '';
     for (const w of para.split(' ')) {
@@ -46,54 +66,67 @@ function block(cv: CanvasRenderingContext2D, s: string, x: number, y: number, fo
   return y;
 }
 
-export async function drawRecap(p: Profile, d: RecapData): Promise<HTMLCanvasElement> {
-  const paint = '"Rubik Wet Paint", sans-serif', brush = '"Nanum Brush Script", cursive', text = '"Montserrat", sans-serif';
-  await Promise.all([`150px ${paint}`, `72px ${brush}`, `500 44px ${text}`].map((f) => document.fonts.load(f).catch(() => [])));
+/** A letter-spaced line (canvas letterSpacing is not in Safari 16.4). */
+function spaced(cv: CanvasRenderingContext2D, s: string, x: number, y: number, font: string, color: string, em: number, size: number) {
+  cv.font = font; cv.fillStyle = color; cv.textBaseline = 'top';
+  for (const ch of s) { cv.fillText(ch, x, y); x += cv.measureText(ch).width + em * size; }
+}
+
+export async function drawRecap(p: Profile, d: RecapData, light = false): Promise<HTMLCanvasElement> {
+  const k = light ? LIGHT : DARK;
+  await Promise.all([`168px ${PAINT}`, `88px ${BRUSH}`, `500 40px ${TEXT}`, `700 40px ${TEXT}`].map((f) => document.fonts.load(f).catch(() => [])));
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const cv = canvas.getContext('2d')!;
-  cv.fillStyle = BG; cv.fillRect(0, 0, W, H);
+  cv.fillStyle = k.bg; cv.fillRect(0, 0, W, H);
 
-  // the rhinestone wordmark, as on the app's header
+  // the rhinestone wordmark, always on its own dark ground (as in the app's header)
   const logo = await image(logoUrl);
-  const lw = 620;
-  cv.drawImage(logo, 80, 110, lw, (lw * logo.naturalHeight) / logo.naturalWidth);
+  const lw = 520, lh = (lw * logo.naturalHeight) / logo.naturalWidth;
+  if (light) round(cv, 60, 84, lw + 40, lh + 40, 28, '#090909');
+  cv.drawImage(logo, 80, 104, lw, lh);
+  spaced(cv, `IL MIO MALMOSTOMETRO · ${new Date().getFullYear()}`, 80, 270, `700 34px ${TEXT}`, k.pink, 0.12, 34);
 
-  // the mascot, 500 px tall at the right
-  const s = 500 / 952;
-  const m = await mascotImage(p.me === 'M', 11 / 0.65);
-  cv.drawImage(m, W - 707 * s - 60, 330, 707 * s, 500);
+  // the owner's own mascot, big, on the right (stroke 12 px once scaled, as on Android)
+  const s = 460 / 952;
+  cv.drawImage(await mascotImage(p.me === 'M', k, 12 / s), W - 707 * s - 40, 330, 707 * s, 460);
 
-  // the verdict
-  block(cv, `Con ${p.t('le', 'i')} ${p.girls}\nsono`, 80, 560, `500 62px ${text}`, 62, INK, 520);
-  let y = block(cv, capitalize(p.myLabel(d.label)), 76, 820, `150px ${paint}`, 150, PINK, W - 120);
+  // the verdict and how far to the top
+  block(cv, `Con ${p.t('le', 'i')} ${p.girls}\nsono`, 80, 400, `500 66px ${TEXT}`, 66, k.ink, 470);
+  let y = block(cv, capitalize(p.myLabel(d.label)), 74, 790, `168px ${PAINT}`, 168, k.pink, W - 120);
+  y = block(cv, `${p.myLabel('malmostosa')} al ${Math.round(d.progress * 100)}%`, 80, y - 10, `88px ${BRUSH}`, 88, k.ink);
+  y += 16;
+  round(cv, 80, y, W - 160, 30, 15, k.track);
+  round(cv, 80, y, (W - 160) * Math.min(1, Math.max(0.04, d.progress)), 30, 15, k.pink);
+  y += 64;
 
-  y += 20;
-  const rows: [string, number][] = [[p.myLabel('malmostosa'), d.mal], [p.myLabel('misteriosa'), d.mis], [p.myLabel('preciosa'), d.pre]];
-  cv.textBaseline = 'alphabetic';
-  for (const [name, n] of rows) {
-    cv.font = `96px ${paint}`; cv.fillStyle = PINK;
-    cv.fillText(String(n), 80, y + 90);
-    const nw = cv.measureText(String(n)).width;
-    cv.font = `72px ${brush}`; cv.fillStyle = INK;
-    cv.fillText(`chat da ${name}`, 80 + nw + 28, y + 84);
-    y += 104;
-  }
+  // the secret, in the first person, ironic
+  const secret = d.why.length ? `Il mio segreto: ${d.why.map(firstPerson).join(' e ')}.`
+    : d.next === null ? 'Il mio segreto: nessuno, mi viene naturale.' : 'Il mio segreto: ci sto ancora lavorando.';
+  y = block(cv, secret, 80, y, `500 40px ${TEXT}`, 40, k.ink) + 40;
 
-  y += 10;
-  if (d.why.length) {
-    const mine = d.why.map((w) => w.replace('scrivi', 'scrivo').replace('chiudi', 'chiudo').replace('rispondi', 'rispondo')).join(', ');
-    y = block(cv, `Quando sono ${p.myLabel('malmostosa')}: ${mine}.`, 80, y, `500 44px ${text}`, 44, INK);
-  }
+  // three cards: the chats per level
+  const cw = (W - 160 - 2 * 24) / 3;
+  ([[d.mal, p.myLabel('malmostosa')], [d.mis, p.myLabel('misteriosa')], [d.pre, p.myLabel('preciosa')]] as [number, string][]).forEach(([n, name], i) => {
+    const x = 80 + i * (cw + 24);
+    round(cv, x, y, cw, 190, 28, k.surface);
+    cv.textBaseline = 'alphabetic';
+    cv.font = `92px ${PAINT}`; cv.fillStyle = k.pink; cv.fillText(String(n), x + 30, y + 104);
+    cv.font = `500 28px ${TEXT}`; cv.fillStyle = k.ink2; cv.fillText('chat da', x + 30, y + 140);
+    cv.font = `700 28px ${TEXT}`; cv.fillStyle = k.ink; cv.fillText(name, x + 30, y + 172);
+  });
 
-  // the bar to the next level
-  y += 40;
-  const bar = (w: number, color: string) => { cv.fillStyle = color; cv.beginPath(); cv.roundRect(80, y, w, 34, 17); cv.fill(); };
-  bar(W - 160, '#2A2629');
-  bar((W - 160) * Math.min(1, Math.max(0.04, d.progress)), PINK);
-  block(cv, `${capitalize(p.myLabel('malmostosa'))} al ${Math.round(d.progress * 100)}%`, 80, y + 54, `500 40px ${text}`, 40, INK2);
-
-  block(cv, 'Misurato sulle mie chat di Instagram, sul telefono, con Malmostosa.', 80, H - 130, `500 34px ${text}`, 34, INK2);
+  // the way back to Malmostosa: a band with the QR code to the site and the address in words
+  const top = H - 350;
+  round(cv, 60, top, W - 120, 280, 40, k.band);
+  const q = 210, qx = 100, qy = top + 30;
+  round(cv, qx - 10, qy - 10, q + 20, q + 20, 18, '#FFFFFF');
+  cv.fillStyle = '#090909';
+  for (const [x, yy, w, hh] of qrRects(SITE, qx, qy, q)) cv.fillRect(x, yy, w, hh);
+  const tx = qx + q + 50, tw = W - 100 - tx;
+  let ty = block(cv, 'E tu quanto sei malmostosa?', tx, top + 28, `700 42px ${TEXT}`, 42, k.onBand, tw);
+  ty = block(cv, 'Inquadra il codice e scoprilo con Malmostosa.', tx, ty + 8, `500 28px ${TEXT}`, 28, k.onBand, tw);
+  block(cv, SITE_SHORT, tx, ty + 12, `700 22px ${TEXT}`, 22, k.onBand, tw);
   return canvas;
 }
 
@@ -106,35 +139,47 @@ function download(blob: Blob, name: string) {
 }
 
 /**
- * Draws the recap, then shows it with "Condividi": Safari lets the share sheet open only right on a tap, so the image
- * must be ready before it. iPhone: the share sheet with the image (Instagram story, post…); elsewhere a download.
+ * "Crea il recap": the recap as it will be shared, black or white, before leaving the app. The picture is ready before
+ * the tap on Condividi, because Safari opens the share sheet only right on a tap.
  */
-export async function shareRecap(p: Profile, d: RecapData): Promise<void> {
-  const canvas = await drawRecap(p, d);
-  const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
-  if (!blob) return;
-  const file = new File([blob], 'malmostosa-recap.png', { type: 'image/png' });
-  const url = URL.createObjectURL(blob);
-  const status = h('p', { class: 'small pink', role: 'status' });
-  const canFiles = !!navigator.canShare?.({ files: [file] });
-  const dlg = h('dialog', { class: 'sheet', 'aria-labelledby': 'recap-title' },
-    h('h2', { id: 'recap-title' }, 'Il tuo recap'),
-    h('p', { class: 'muted small' }, 'Solo le tue etichette e i tuoi numeri: niente nomi, niente messaggi.'),
-    h('img', { class: 'recap-preview', src: url, alt: 'Il recap da condividere', width: '1080', height: '1920' }),
+export function openRecap(p: Profile, d: RecapData) {
+  let light = false;
+  let file: File | null = null;
+  let url: string | null = null;
+  const status = h('p', { class: 'small pink center', role: 'status' });
+  const img = h('img', { class: 'recap-full', alt: 'Anteprima del recap da condividere', width: '1080', height: '1920' });
+  const looks = h('div', { class: 'recap-looks' });
+  const render = async () => {
+    looks.replaceChildren(choice<boolean>([[false, 'Sfondo nero'], [true, 'Sfondo bianco']], light, (v) => { light = v; void render(); }, 'Sfondo'));
+    file = null;
+    const canvas = await drawRecap(p, d, light);
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
+    if (!blob) return;
+    file = new File([blob], 'malmostosa-recap.png', { type: 'image/png' });
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(blob);
+    img.src = url;
+  };
+  const share = () => {
+    const f = file;
+    if (!f) return;
+    // both start on the tap: the link for Instagram's link sticker, then the share sheet
+    navigator.clipboard?.writeText(SITE).then(() => { status.textContent = 'Link copiato: nella storia incollalo con lo sticker Link'; }, () => {});
+    if (navigator.canShare?.({ files: [f] })) {
+      navigator.share({ files: [f], text: `Misurati anche tu con Malmostosa: ${SITE}` }).catch((e) => {
+        if (!(e instanceof DOMException && e.name === 'AbortError')) download(f, f.name);
+      });
+    } else download(f, f.name);
+  };
+  const dlg = h('dialog', { class: 'recap-sheet', 'aria-labelledby': 'recap-title' },
+    h('div', { class: 'row-between' }, h('h2', { id: 'recap-title' }, 'Il tuo recap'), lineButton('Chiudi', () => dlg.close())),
+    looks,
+    h('div', { class: 'recap-frame' }, img),
+    h('p', { class: 'muted small center' }, 'Condividendo, il link a Malmostosa finisce negli appunti: nella storia incollalo con lo sticker Link.'),
     status,
-    h('div', { class: 'row-2 wrap' },
-      lineButton(canFiles ? 'Condividi' : 'Scarica', async () => {
-        if (!canFiles) { download(blob, file.name); return; }
-        try { await navigator.share({ files: [file] }); }
-        catch (e) {
-          if (e instanceof DOMException && e.name === 'AbortError') return;
-          download(blob, file.name);
-          status.textContent = 'Non riesco ad aprire la condivisione: l\'ho scaricato.';
-        }
-      }, { active: true }),
-      canFiles ? lineButton('Scarica', () => download(blob, file.name)) : null,
-      lineButton('Chiudi', () => dlg.close())));
-  dlg.addEventListener('close', () => { dlg.remove(); URL.revokeObjectURL(url); });
+    h('div', { class: 'center recap-share' }, paintButton('Condividi', share)));
+  dlg.addEventListener('close', () => { dlg.remove(); if (url) URL.revokeObjectURL(url); });
   document.body.append(dlg);
   dlg.showModal();
+  void render();
 }
