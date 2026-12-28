@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/mascotte-lei.png" alt="La mascotte di Malmostosa: malmostosa, preciosa e un ragazzo misterioso" width="520">
+  <img src="docs/img/mascotte-lei.png" alt="La mascotte di Malmostosa: malmostosa, preciosa e malamente" width="520">
 </p>
 
 <h1 align="center">Malmostosa</h1>
@@ -18,6 +18,16 @@
 </p>
 
 ---
+
+## Perché esiste
+
+Instagram non è nato per conoscersi, ma ormai ci si conosce lì: una risposta a una storia, un like, un DM. Funziona come un'app di dating, senza averne le regole. Non c'è un match e non c'è un "non mi interessa". Ci sono il visualizzato senza risposta, il messaggio che arriva dopo tre giorni, la chat che si spegne senza un perché. E dall'altra parte c'è sempre una persona.
+
+Malmostosa mette in fila queste cose con i numeri delle tue chat: chi ci mette del suo e chi no, chi ti lascia in sospeso, chi ti cerca solo quando gli va.
+
+Lo specchio però vale anche per te. Quante chat lasci tu senza risposta, quante volte rispondi a monosillabi, chi hai smesso di seguire. Per questo c'è **"Sei un Malamente?"** (o **"Sei una Malmostosa?"**): l'app giudica il tuo lato di ogni chat con la stessa formula che usa per gli altri.
+
+Non serve a manipolare nessuno. Le chat andate bene hanno in comune cose semplici: rispondere, fare domande, farsi vivi. Se l'app ti fa notare che con qualcuno sei stato malamente, il consiglio è uno solo: scrivigli come vorresti che scrivessero a te.
 
 ## Cosa fa
 
