@@ -19,10 +19,11 @@ it('each step keeps only the chats of the step before', () => {
   expect(Funnel.girlsFunnel(d, new Set(['a', 'b']), null)[0].n).toBe(2);
 });
 
-it('the next level counts the chats to move up', () => {
-  expect(Funnel.overall(5, 1, 1)).toBe('malmostosa');
-  const n = Funnel.next(5, 1, 1);
-  expect([n.label, n.chats]).toEqual(['misteriosa', 2]); // 3,3,1: no longer more malmostose than misteriose
-  expect([Funnel.next(0, 4, 2).label, Funnel.next(0, 4, 2).chats]).toEqual(['preciosa', 2]); // 0,2,4
-  expect(Funnel.next(0, 1, 5).label).toBeNull();
+it('the level climbs toward malmostosa', () => {
+  expect(Funnel.overall(1, 1, 5)).toBe('preciosa');
+  const n = Funnel.next(1, 1, 5);
+  expect([n.label, n.chats]).toEqual(['misteriosa', 2]); // 1,3,3: no longer more preciose than misteriose
+  expect([Funnel.next(2, 4, 0).label, Funnel.next(2, 4, 0).chats]).toEqual(['malmostosa', 2]); // 4,2,0
+  expect(Funnel.next(5, 1, 0).label).toBeNull();
+  expect(Funnel.next(2, 4, 2).progress).toBeCloseTo(0.5, 3); // (2 + 4/2) / 8
 });

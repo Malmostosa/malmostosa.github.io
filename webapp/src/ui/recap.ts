@@ -91,7 +91,7 @@ export async function drawRecap(p: Profile, d: RecapData): Promise<HTMLCanvasEle
   const bar = (w: number, color: string) => { cv.fillStyle = color; cv.beginPath(); cv.roundRect(80, y, w, 34, 17); cv.fill(); };
   bar(W - 160, '#2A2629');
   bar((W - 160) * Math.min(1, Math.max(0.04, d.progress)), PINK);
-  block(cv, d.next ? `${Math.round(d.progress * 100)}% verso ${p.myLabel(d.next)}` : 'Livello massimo raggiunto', 80, y + 54, `500 40px ${text}`, 40, INK2);
+  block(cv, `${capitalize(p.myLabel('malmostosa'))} al ${Math.round(d.progress * 100)}%`, 80, y + 54, `500 40px ${text}`, 40, INK2);
 
   block(cv, 'Misurato sulle mie chat di Instagram, sul telefono, con Malmostosa.', 80, H - 130, `500 34px ${text}`, 34, INK2);
   return canvas;

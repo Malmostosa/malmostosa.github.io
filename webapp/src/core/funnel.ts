@@ -36,7 +36,8 @@ export function girlsFunnel(data: ExportData, ids: Set<string>, sinceMs: number 
   return labels.map((label, i) => ({ label, n: counts[i] }));
 }
 
-const ORDER = ['malmostosa', 'misteriosa', 'preciosa'];
+/** Being malamente (a boy) or malmostosa (a girl) is the goal here, on purpose: preciosa, misteriosa, malmostosa. */
+const ORDER = ['preciosa', 'misteriosa', 'malmostosa'];
 
 /** The overall label: the one that holds most chats; a tie stays misteriosa. */
 export function overall(mal: number, mis: number, pre: number): string {
@@ -47,15 +48,19 @@ export function overall(mal: number, mis: number, pre: number): string {
 
 export interface Next { label: string | null; chats: number; progress: number }
 
-/** The next label up and how many chats must each move up one level to get there (best chats first). progress: 0 to 1. */
+/**
+ * The next label toward malmostosa and how many chats must each drop one level to get there, the nearest first
+ * (a misteriosa turns malmostosa before a preciosa turns misteriosa). progress: how far along to malmostosa, 0 to 1.
+ */
 export function next(mal: number, mis: number, pre: number): Next {
+  const total = Math.max(1, mal + mis + pre);
   const target = ORDER[ORDER.indexOf(overall(mal, mis, pre)) + 1];
   if (target === undefined) return { label: null, chats: 0, progress: 1 };
   let a = mal, b = mis, c = pre, k = 0;
   while (ORDER.indexOf(overall(a, b, c)) < ORDER.indexOf(target)) {
-    if (target === 'preciosa' && b > 0) { b--; c++; } else if (a > 0) { a--; b++; } else if (b > 0) { b--; c++; } else break;
+    if (target === 'malmostosa' && b > 0) { b--; a++; } else if (c > 0) { c--; b++; } else if (b > 0) { b--; a++; } else break;
     k++;
   }
-  const total = Math.max(1, mal + mis + pre);
-  return { label: target, chats: k, progress: Math.min(1, Math.max(0, 1 - k / total)) };
+  // the share of the way to the top: a chat counts 1 when malmostosa, half when misteriosa
+  return { label: target, chats: k, progress: Math.min(1, Math.max(0, (mal + 0.5 * mis) / total)) };
 }

@@ -254,10 +254,6 @@ h1, h2, h3, p { margin: 0; }
 .cell.empty { background: var(--surface-2); opacity: 1; }
 .cell.sel { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .bar-row { display: flex; align-items: center; gap: var(--s2); width: 100%; }
-.bar-label { width: 112px; flex: none; }
-.bar { flex: 1; height: 12px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
-.bar i { display: block; height: 100%; border-radius: 4px; background: var(--series-me); }
-.bar-value { width: 72px; flex: none; display: inline-flex; justify-content: flex-end; align-items: baseline; gap: var(--s1); font-size: 13px; }
 .top-row { display: block; width: 100%; }
 .top-name { width: 96px; flex: none; }
 .split { display: flex; gap: 2px; height: 12px; }
@@ -357,3 +353,4 @@ textarea:focus { border-color: var(--pink); }
 .group-head.toggle { width: 100%; text-align: left; border-radius: 14px; }
 .group-head .open-label { margin-left: auto; padding-bottom: 6px; }
 .group-head .count-line { width: 100%; }
+.pill { padding: var(--s1) var(--s3); border-radius: var(--r-pill); background: var(--pink); color: var(--on-pink); font-weight: 700; font-size: 13px; line-height: 18px; }
