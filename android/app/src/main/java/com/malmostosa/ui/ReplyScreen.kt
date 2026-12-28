@@ -138,6 +138,15 @@ fun ReplyScreen(vm: AppViewModel, l: Loaded) {
             Mascot(mood, Modifier.align(Alignment.TopEnd).width(104.dp).offset(x = 6.dp, y = (-62).dp).rotate(4f), knock = c.surface, strokeWidth = 12f)
         }
 
+        Gap(Space.s3)
+        // same as sharing screenshots from the gallery: read on the phone, previewed, then added to the chat
+        val pickShots = androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.PickMultipleVisualMedia(10)) { vm.readShots(it) }
+        LineButton("Allega screenshot") {
+            pickShots.launch(androidx.activity.result.PickVisualMediaRequest(
+                androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+
         Gap(Space.s4)
         // your own attempt, optional: Gemini says whether it works
         BasicTextField(

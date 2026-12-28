@@ -19,7 +19,8 @@ object Merge {
     private data class MsgKey(val ts: Long, val text: String?, val share: Boolean, val story: Boolean)
     private fun key(m: Msg) = MsgKey(m.ts, m.text, m.share, m.story)
 
-    data class Result(val data: ExportData, val report: ImportReport)
+    /** moved: screenshot-only chat id -> the export chat it became (links and labels follow it). */
+    data class Result(val data: ExportData, val report: ImportReport, val moved: Map<String, String> = emptyMap())
 
     /** The owner is in every thread. With few threads counts tie, so a name known from earlier imports wins. */
     fun detectMe(raw: ExportParser.RawExport, known: List<String>): String? {
@@ -123,6 +124,19 @@ object Merge {
             chats[k] = Chat(k, name, handle, merged, names, likes, hints)
         }
 
+        // a chat known only from screenshots ("shot:…") becomes the export's chat once the export holds it
+        val touched = raw.threads.keys.map(::threadKey).toSet()
+        val moved = LinkedHashMap<String, String>()
+        for (s in chats.values.filter { it.id.startsWith("shot:") }) {
+            val target = shotTarget(s, chats.values.filter { it.id in touched }) ?: continue
+            val coveredUntil = target.messages.maxOf { it.ts }
+            val texts = target.messages.mapNotNull { m -> m.text?.let { m.mine to Shot.plain(it) } }.toHashSet()
+            val rest = s.messages.filterNot { o -> o.ts <= coveredUntil || (o.text != null && (o.mine to Shot.plain(o.text)) in texts) }
+            chats[target.id] = target.copy(messages = (target.messages + rest).sortedBy { it.ts })
+            chats.remove(s.id)
+            moved[s.id] = target.id
+        }
+
         var follow = old?.follow.orEmpty()
         val followStatus = when {
             raw.followers != null && raw.following != null -> {
@@ -146,7 +160,22 @@ object Merge {
                 outside = Outside.merge(old?.outside.orEmpty(), raw.outside),
             ),
             report,
+            moved,
         )
+    }
+
+    /** The export chat a screenshot-only chat is: at least two of its texts (same sender) in that chat, or one plus
+     *  the same name. Only a single clear match counts: a duplicate is better than two people merged into one. */
+    private fun shotTarget(s: Chat, candidates: List<Chat>): Chat? {
+        val mine = s.messages.mapNotNull { m -> m.text?.let { m.mine to Shot.plain(it) } }.filter { it.second.length >= 6 }.toSet()   // "ciao", "ahah" are in every chat
+        if (mine.isEmpty()) return null
+        val hits = candidates.mapNotNull { c ->
+            val texts = c.messages.mapNotNull { m -> m.text?.let { m.mine to Shot.plain(it) } }.toHashSet()
+            val n = mine.count { it in texts }
+            val sameName = s.name.isNotBlank() && (c.name.equals(s.name, true) || c.names.any { it.name.equals(s.name, true) })
+            c.takeIf { n >= 2 || (n >= 1 && sameName) }
+        }
+        return hits.singleOrNull()
     }
 
     data class Rename(val from: String, val to: String)

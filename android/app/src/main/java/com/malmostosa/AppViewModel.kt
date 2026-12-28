@@ -115,6 +115,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         refreshMarked()
     }
 
+    /** A screenshot-only chat became the export's chat: its link and label go with it (the export's own choice wins). */
+    private fun moveChoices(moved: Map<String, String>) {
+        fun <V> Map<String, V>.moved() = entries.associate { (k, v) -> (moved[k] ?: k) to v }.let { m -> m + filterKeys { it !in moved } }
+        labels.value = labels.value.moved()
+        manualLinks.value = manualLinks.value.moved()
+        prefs.edit()
+            .putStringSet("label_on", labels.value.filterValues { it }.keys)
+            .putStringSet("label_off", labels.value.filterValues { !it }.keys)
+            .putStringSet("links", manualLinks.value.map { (k, v) -> "$k\t$v" }.toSet())
+            .apply()
+    }
+
     fun setOnlyMarked(on: Boolean) {
         onlyMarked.value = on
         prefs.edit().putBoolean("only_marked", on).apply()
@@ -225,9 +237,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // merged into what is already on the phone: a later export can cover just the last month
                 val raw = b.raw()
                 val names = uris.map { u -> nameAndSize(u) }
-                val d = Merge.merge(store.load(), raw, names, System.currentTimeMillis()).data
+                val res = Merge.merge(store.load(), raw, names, System.currentTimeMillis())
+                val d = res.data
                 importing.value = "Calcolo le statistiche…"
                 store.save(d)
+                if (res.moved.isNotEmpty()) withContext(Dispatchers.Main) { moveChoices(res.moved) }
                 loaded.value = compute(d, demo = false)
             } catch (e: Exception) {
                 importError.value = e.message ?: "Import non riuscito"
@@ -290,6 +304,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (handle != null && chatId != null) withContext(Dispatchers.Main) { setLink(chatId, com.malmostosa.core.Links.fromScreenshot(d, handle)) }
             loaded.value = compute(d, demo = false)
             shots.value = null
+            // in Rispondi: this chat, and her last messages at the bottom of the screenshot in "Ti ha scritto"
+            val hers = p.plan.items.map { it.msg }.takeLastWhile { !it.mine }.filter { it.kind == Shot.Kind.TEXT }.joinToString("\n") { it.text }
+            withContext(Dispatchers.Main) { if (chatId != null) focusContact.value = chatId; if (hers.isNotBlank()) _shared.value = hers }
         }
     }
 

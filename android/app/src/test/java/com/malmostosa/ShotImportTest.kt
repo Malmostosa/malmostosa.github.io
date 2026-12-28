@@ -72,4 +72,37 @@ class ShotImportTest {
         assertTrue(merged.none { it.shot })
         assertEquals(ms(20, 31), merged.last().ts)
     }
+
+    private fun exportWith(folder: String, name: String, vararg m: Triple<Boolean, Int, String>) = ExportParser.Builder().apply {
+        add("your_instagram_activity/messages/inbox/$folder/message_1.json",
+            """{"participants":[{"name":"$name"},{"name":"me"}],"messages":[""" +
+                m.joinToString(",") { (mine, min, t) -> """{"sender_name":"${if (mine) "me" else name}","timestamp_ms":${ms(21, min)},"content":"$t"}""" } + "]}")
+    }.raw()
+
+    @Test fun a_screenshot_only_chat_becomes_the_export_chat() {
+        val base = ExportData("me", listOf(stored), emptyMap(), emptyMap(), 1, listOf("me"), emptySet(), emptyList(), emptyList())
+        val plan = ShotImport.plan(listOf(page(sm(false, "domani sei libera?"), sm(true, "sì dopo le sei"), sm(false, "perfetto a dopo allora"))), emptyList())
+            .copy(chat = null)
+        val withShots = ShotImport.apply(base, plan, zone, ms(22, 0))
+        val shotId = withShots.chats.single { it.id.startsWith("shot:") }.id
+        // the next export holds two of those messages, plus an older one: one chat remains, the export's
+        val res = Merge.merge(withShots, exportWith("nuova_77", "Utente", Triple(false, 1, "ehi"), Triple(false, 2, "domani sei libera?"), Triple(true, 3, "sì dopo le sei")),
+            listOf("export"), ms(23, 0))
+        val chats = res.data.chats
+        assertEquals(listOf("42", "77"), chats.map { it.id }.sorted())
+        assertEquals(mapOf(shotId to "77"), res.moved)
+        val msgs = chats.single { it.id == "77" }.messages
+        assertEquals(listOf("ehi", "domani sei libera?", "sì dopo le sei", "perfetto a dopo allora"), msgs.map { it.text })
+        assertEquals(listOf(false, false, false, true), msgs.map { it.shot })   // the newer one is still only on the screenshot
+    }
+
+    @Test fun no_clear_match_keeps_the_screenshot_chat() {
+        val base = ExportData("me", listOf(stored), emptyMap(), emptyMap(), 1, listOf("me"), emptySet(), emptyList(), emptyList())
+        val plan = ShotImport.plan(listOf(page(sm(false, "domani sei libera?"), sm(true, "sì dopo le sei"))), emptyList()).copy(chat = null)
+        val withShots = ShotImport.apply(base, plan, zone, ms(22, 0))
+        // another person, nothing in common: the screenshot chat stays
+        val res = Merge.merge(withShots, exportWith("altra_88", "Altra", Triple(false, 1, "buongiorno a te")), listOf("export"), ms(23, 0))
+        assertTrue(res.moved.isEmpty())
+        assertEquals(1, res.data.chats.count { it.id.startsWith("shot:") })
+    }
 }
