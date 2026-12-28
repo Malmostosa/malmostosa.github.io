@@ -44,6 +44,24 @@
         ],
         "createdAt": "2026-12-28T17:24:34.024Z",
         "reason": "pinned brand: the webapp's wordmark uses the same rhinestone dot-pattern fill as web/style.css, not a color gradient"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-28T20:09:14.301Z",
+        "reason": "site/index.html #prova: the four recap images are crossfade states stacked in one frame; the one for the chosen profile and background is at opacity 1, the others wait at 0 until a button is pressed"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-28T20:09:14.317Z",
+        "reason": "site/index.html #prova: measured, the unselected switch label #a79da2 on #1b181a is 6.7:1 and the pink #ff3d8f on the #121112 card is 5.67:1; the detector does not resolve the page's CSS variables and fallbacks"
       }
     ]
   }
