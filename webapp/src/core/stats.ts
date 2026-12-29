@@ -90,6 +90,16 @@ export function malmostose(data: ExportData, nowMs: number): Malmostosa[] {
     .sort((a, b) => (b.followedAt ?? 0) - (a.followedAt ?? 0));
 }
 
+/** The same count the other way round: who follows you and you don't follow back. Level "si" from half up, "poco" from a fifth. */
+export interface MyLiar { followers: number; notBack: number; share: number; level: 'si' | 'poco' | 'no' }
+
+export function myLiar(data: ExportData): MyLiar | null {
+  if (data.followers.size === 0) return null;
+  const notBack = [...data.followers.keys()].filter((u) => !data.following.has(u)).length;
+  const share = notBack / data.followers.size;
+  return { followers: data.followers.size, notBack, share, level: share >= 0.5 ? 'si' : share >= 0.2 ? 'poco' : 'no' };
+}
+
 // ---------------- analytics ----------------
 
 export interface TopContact { id: string; name: string; messages: number; mineShare: number; startedByMe: number | null }

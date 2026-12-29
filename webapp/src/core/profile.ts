@@ -26,6 +26,8 @@ export class Profile {
   get girlsCap() { return this.t('Ragazze', 'Ragazzi'); }
   get love() { return this.t('Falla innamorarla', 'Fallo innamorarlo'); }
   get liars() { return this.t('Mentirose', 'Mentirosi'); }
+  get myLiar() { return this.i('mentirosa', 'mentiroso'); }
+  get myLiarTitle() { return this.i('E tu sei una mentirosa?', 'E tu sei un mentiroso?'); }
   get liar() { return this.t('mentirosa', 'mentiroso'); }
 
   label(key: string) { return this.f ? key : MALE[key] ?? key; }

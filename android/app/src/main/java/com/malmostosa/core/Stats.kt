@@ -97,6 +97,16 @@ object Stats {
             .map { (u, ts) -> Malmostosa(u, ts, ts?.let { relative(it * 1000, nowMs) }) }
             .sortedByDescending { it.followedAt ?: 0 }
 
+    /** The same count the other way round: who follows you and you don't follow back. Level "si" from half up, "poco" from a fifth. */
+    data class MyLiar(val followers: Int, val notBack: Int, val share: Float, val level: String)
+
+    fun myLiar(data: ExportData): MyLiar? {
+        if (data.followers.isEmpty()) return null
+        val notBack = data.followers.keys.count { it !in data.following }
+        val share = notBack.toFloat() / data.followers.size
+        return MyLiar(data.followers.size, notBack, share, if (share >= 0.5f) "si" else if (share >= 0.2f) "poco" else "no")
+    }
+
 
     // ---------------- analytics ----------------
 

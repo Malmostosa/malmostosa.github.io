@@ -26,6 +26,8 @@ data class Profile(val me: Sex = Sex.M, val them: Sex = Sex.F) {
     val love get() = t("Falla innamorarla", "Fallo innamorarlo")
     val liars get() = t("Mentirose", "Mentirosi")
     val liar get() = t("mentirosa", "mentiroso")
+    val myLiar get() = i("mentirosa", "mentiroso")
+    val myLiarTitle get() = i("E tu sei una mentirosa?", "E tu sei un mentiroso?")
 
     fun label(key: String) = if (f) key else MALE[key] ?: key
     fun labels(key: String) = if (f) PLURAL_F[key] ?: key else PLURAL_M[key] ?: key

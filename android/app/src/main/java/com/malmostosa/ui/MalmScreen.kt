@@ -1,6 +1,12 @@
 package com.malmostosa.ui
 
 import android.content.Intent
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,6 +42,7 @@ fun MalmScreen(l: Loaded) {
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(Space.s4)) {
         if (l.demo) item { DemoBanner(); Gap(Space.s4) }
+        item(key = "me") { MyLiarPanel(l); Gap(Space.s5) }
         item {
             Row(verticalAlignment = Alignment.Bottom) {
                 Mascot(Mood.GRUMPY, Modifier.width(96.dp), strokeWidth = 12f)
@@ -72,6 +79,37 @@ fun MalmScreen(l: Loaded) {
             }
         }
     }
+}
+
+/** "E tu sei una mentirosa?": the followers you don't follow back, as a share of all your followers. */
+@Composable
+private fun MyLiarPanel(l: Loaded) {
+    val c = LocalMalm.current
+    val pf = LocalProfile.current
+    val me = remember(l) { com.malmostosa.core.Stats.myLiar(l.data) }
+    Panel(pf.myLiarTitle, note = "Lo stesso conto, al contrario: chi ti segue e tu non segui.") {
+        if (me == null) { Text("Serve un export con «Follower e seguiti».", style = Type.small.copy(color = c.ink2)); return@Panel }
+        val pct = Math.round(me.share * 100)
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text("Quanto sei ${pf.myLiar}", style = Type.label.copy(color = c.ink), modifier = Modifier.weight(1f))
+            Text("$pct%", style = Type.label.copy(color = c.pinkInk))
+        }
+        Gap(Space.s2)
+        Box(Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(6.dp)).background(c.surface2)) {
+            Box(Modifier.fillMaxWidth(me.share.coerceIn(0.03f, 1f)).height(12.dp).clip(RoundedCornerShape(6.dp)).background(c.pink))
+        }
+        Gap(Space.s3)
+        Text(myLiarVerdict(me.level, pf), style = Type.label.copy(color = c.pinkInk))
+        Gap(Space.s1)
+        Text("${n(me.notBack)} su ${n(me.followers)} follower ti seguono e tu non ricambi. A te non ricambiano in ${n(l.malmostose.size)}.",
+            style = Type.small.copy(color = c.ink2))
+    }
+}
+
+internal fun myLiarVerdict(level: String, pf: com.malmostosa.core.Profile) = when (level) {
+    "si" -> "Sì, ${pf.i("una mentirosa", "un mentiroso")} di prima categoria: ti seguono e fai finta di niente."
+    "poco" -> "Un po' ${pf.myLiar}: qualche follow lo lasci cadere."
+    else -> "No, ricambi quasi tutti. Fin troppo ${pf.i("buona", "buono")}."
 }
 
 /** Between the last two follower snapshots: needs two complete imports at different times. */

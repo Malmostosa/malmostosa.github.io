@@ -69,7 +69,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 private val nf = NumberFormat.getIntegerInstance(Locale.ITALY)
-private fun n(x: Number) = nf.format(x)
+internal fun n(x: Number) = nf.format(x)
 private fun pct(p: Double?) = if (p == null) "—" else "${(p * 100).roundToInt()}%"
 private fun minutes(m: Long?) = when { m == null -> "—"; m < 1 -> "<1 min"; m < 60 -> "$m min"; m < 1440 -> "${(m / 60.0).roundToInt()} h"; else -> "${(m / 1440.0).roundToInt()} g" }
 private val MESI = "gen feb mar apr mag giu lug ago set ott nov dic".split(" ")

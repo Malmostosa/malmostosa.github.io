@@ -1,8 +1,10 @@
 // Port of MalmScreen.kt: "Mentirose", the accounts you follow that don't follow you back.
 import type { Malmostosa } from '../core/stats';
 import { vm, type Loaded } from '../state';
-import { avatar, demoBanner, hairline, mascot, searchField } from './brand';
-import { fill, h } from './dom';
+import * as Stats from '../core/stats';
+import type { Profile } from '../core/profile';
+import { avatar, demoBanner, hairline, mascot, panel, searchField } from './brand';
+import { fill, h, n } from './dom';
 import { dayMonthYear } from './girls';
 
 let query = '';
@@ -24,6 +26,29 @@ function rows(l: Loaded, list: HTMLElement) {
         h('a', { class: 'btn-line', href: `https://www.instagram.com/${encodeURIComponent(m.username)}/`, target: '_blank', rel: 'noopener noreferrer' }, 'Profilo')),
       hairline())),
     items.length > 500 ? h('p', { class: 'muted small' }, `e altri ${items.length - 500}: cerca un nome utente.`) : null);
+}
+
+export function myLiarVerdict(level: Stats.MyLiar['level'], pf: Profile): string {
+  if (level === 'si') return `Sì, ${pf.i('una mentirosa', 'un mentiroso')} di prima categoria: ti seguono e fai finta di niente.`;
+  if (level === 'poco') return `Un po' ${pf.myLiar}: qualche follow lo lasci cadere.`;
+  return `No, ricambi quasi tutti. Fin troppo ${pf.i('buona', 'buono')}.`;
+}
+
+/** "E tu sei una mentirosa?": the followers you don't follow back, as a share of all your followers. */
+function myLiarPanel(l: Loaded): HTMLElement {
+  const pf = vm.profile;
+  const me = Stats.myLiar(l.data);
+  const note = { note: 'Lo stesso conto, al contrario: chi ti segue e tu non segui.' };
+  if (!me) return panel(pf.myLiarTitle, note, h('p', { class: 'muted small' }, 'Serve un export con «Follower e seguiti».'));
+  const pct = Math.round(me.share * 100);
+  return panel(pf.myLiarTitle, note, h('div', { class: 'level' },
+    h('div', { class: 'row-between' },
+      h('span', { class: 'label' }, `Quanto sei ${pf.myLiar}`),
+      h('span', { class: 'label pink' }, `${pct}%`)),
+    h('div', { class: 'level-track', role: 'progressbar', 'aria-label': `Quanto sei ${pf.myLiar}`, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct) },
+      h('i', { style: { width: `${Math.min(1, Math.max(0.03, me.share)) * 100}%` } })),
+    h('p', { class: 'label pink' }, myLiarVerdict(me.level, pf)),
+    h('p', { class: 'muted small' }, `${n(me.notBack)} su ${n(me.followers)} follower ti seguono e tu non ricambi. A te non ricambiano in ${n(l.malmostose.length)}.`)));
 }
 
 /** Between the last two follower snapshots: needs two complete imports at different times. */
@@ -54,6 +79,7 @@ export function malmScreen(l: Loaded): HTMLElement {
   rows(l, list);
   return h('div', { class: 'screen' },
     l.demo ? demoBanner() : null,
+    myLiarPanel(l),
     h('div', { class: 'group-head' }, mascot('GRUMPY', 'mascot-malm'),
       h('div', null,
         h('div', { class: 'count-line' }, h('span', { class: 'paint huge' }, String(l.malmostose.length)), h('span', { class: 'brush big' }, pf.liars.toLowerCase())),

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Malmostosa: app Android per le tue chat di Instagram</title>
+<title>Malmostosa: le tue chat di Instagram, contate</title>
 <meta name="description" content="Malmostosa legge l'export di Instagram sul telefono e ti dice chi ti risponde, chi ti lascia sul visualizzato e come tratti tu gli altri. Gratis e open source.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Malmostosa: app Android per le tue chat di Instagram">
+<meta property="og:title" content="Malmostosa: le tue chat di Instagram, contate">
 <meta property="og:description" content="Chi ti risponde, chi ti lascia sul visualizzato e come tratti tu gli altri, contato sul telefono.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -58,6 +58,12 @@
   .device { margin: 0; border-radius: 28px; overflow: hidden; border: 1px solid color-mix(in oklab, var(--p-ink) 14%, transparent); background: var(--p-bg); }
   .device > img { display: block; width: 100%; height: auto; }
   .mascot { margin: 0; }
+  .merch__art { margin: 0 0 20px; border-radius: 14px; overflow: hidden; }
+  .merch__art img { display: block; width: 100%; height: auto; }
+  .seg--tee { display: inline-flex; width: fit-content; align-self: start; gap: 4px; padding: 4px; margin-top: 16px; border-radius: 12px; background: color-mix(in oklab, var(--ink) 6%, transparent); }
+  .merch__note { margin-top: 24px; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5, 24px); margin-block: var(--s-5, 24px); }
+  .facts .t-stat { color: var(--accent); margin: 0 0 4px; }
   /* the malmostosa herself, traced from the embroidered patch: pink line, knocked out of the ground */
   /* the live demo: the app's own pieces, drawn as the app draws them */
   #prova[data-pf="m"] [data-f-only], #prova[data-pf="f"] [data-m-only] { display: none; }
@@ -164,6 +170,7 @@
       <div class="nav__item"><a class="nav__link" href="#prova">Provalo</a></div>
       <div class="nav__item"><a class="nav__link" href="#specchio">Specchio</a></div>
       <div class="nav__item"><a class="nav__link" href="#privacy">Privacy</a></div>
+      <div class="nav__item"><a class="nav__link" href="#merch">Merch</a></div>
       <div class="nav__item"><a class="nav__link" href="#domande">Domande</a></div>
     </nav>
     <div class="nav__actions">
@@ -180,12 +187,12 @@
     <div class="wrap"><div class="hero-text hero__in">
       <div class="hero__head">
         <div>
-          <h1 id="hero-h">App Android per le tue chat di Instagram</h1>
-          <p class="hero__lead">Le dai l'export ufficiale e lei conta chi ti risponde, dopo quanto e chi ti lascia sul visualizzato. Gratis, 16 MB, e senza il permesso di usare internet.</p>
+          <h1 id="hero-h">Pensi di essere abbastanza malamente?<br> E lei lo sa che è una malmostosa?</h1>
+          <p class="hero__lead">Malmostosa legge l'export ufficiale delle tue chat di Instagram e conta chi ti risponde, dopo quanto e chi ti lascia sul visualizzato. Gratis, su Android e su iPhone. Dall'app non esce nulla: le chat restano sul tuo telefono.</p>
         </div>
         <div class="btn-row">
           <a class="btn btn--primary" href="https://github.com/davide-santaniello-eng/Malmostosa/releases/latest">Scarica l'APK<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-          <a class="btn btn--secondary" href="https://github.com/davide-santaniello-eng/Malmostosa">Leggi il codice</a>
+          <a class="btn btn--secondary" href="app/">Apri la versione web</a>
         </div>
       </div>
       <div class="hero__stage">
@@ -198,11 +205,16 @@
     <div class="wrap grid grid--top">
       <div class="span-6">
         <div class="section-head">
-          <h2 id="perche-h">Instagram è un'app di dating. <span class="muted">Solo che nessuno ha avvisato le regole.</span></h2>
+          <h2 id="perche-h">Instagram è un'app di dating. <span class="muted">Solo che è uscita senza istruzioni.</span></h2>
+        </div>
+        <div class="facts">
+          <div><p class="t-stat">47%</p><p class="t-small muted">dice che la propria relazione è nata da un messaggio privato sui social. <a class="link" href="https://theblackwallsttimes.com/2023/08/01/new-survey-says-nearly-half-of-all-relationships-started-in-the-dms/">Sondaggio Dating.com, 2023</a></p></div>
+          <div><p class="t-stat">+ selfie</p><p class="t-small muted">su Instagram, più litigi di coppia, legati a tradimenti e rotture. <a class="link" href="https://doi.org/10.1089/cyber.2015.0433">Florida State University, 2016</a></p></div>
         </div>
         <div class="stack-4 measure">
-          <p>Niente match e niente "non mi interessa": un cuoricino a una storia alle due di notte, un "ahah" dopo tre giorni, e un visualizzato che pesa come una sentenza.</p>
-          <p>Malmostosa fa quello che nessuno ha il coraggio di fare: conta. Chi risponde in quattro minuti e chi in quattro giorni, chi ti cerca solo quando si annoia, chi ti segue ancora "solo per vedere".</p>
+          <p><strong>Vision.</strong> Diventare l'amica sincera che tutti vorrebbero accanto prima di mandare un messaggio: quella che guarda la chat e ti dice come stanno davvero le cose.</p>
+          <p><strong>Mission.</strong> Per chi si conosce e si scrive su Instagram, Malmostosa conta le chat: chi risponde e dopo quanto, chi riapre la conversazione, chi ti cerca solo quando si annoia. Poi misura anche te, con lo stesso metro. Gratis, open source, e senza che niente esca dal tuo telefono.</p>
+          <p><strong>Purpose.</strong> Su Instagram ci si conosce, ci si illude e si sparisce, e quasi nessuno lo tratta come un problema. Malmostosa esiste per portarlo a galla e guardarlo con i dati che hai già: le tue chat. Meno impressioni, più numeri.</p>
         </div>
       </div>
       <figure class="mascot span-6 start-7"><img src="img/malmostosa.svg" width="747" height="992" alt="La mascotte di Malmostosa: una ragazza disegnata a linea fucsia, con lo chignon e le braccia incrociate, imbronciata" loading="lazy" data-source="client" data-subject="the brand's mascot"></figure>
@@ -368,6 +380,29 @@
     </div>
   </section>
 
+  <section class="section" id="merch" aria-labelledby="merch-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="merch-h">Il merch di Malmostosa. <span class="muted">Il verdetto, da indossare.</span></h2>
+      </div>
+      <div class="grid grid--top">
+        <article class="card merch span-6" data-merch="malmostosa">
+          <figure class="merch__art"><img src="img/merch_malmostosa_bianca-800.webp" srcset="img/merch_malmostosa_bianca-800.webp 800w, img/merch_malmostosa_bianca-1200.webp 1200w" sizes="(max-width: 639px) 342px, 600px" alt="Maglietta Sei Malmostosa, bianca: davanti e dietro" width="1200" height="900" loading="lazy" data-source="client" data-subject="the brand's merch"></figure>
+          <h3>Maglietta Sei Malmostosa</h3>
+          <p>Strass sulla schiena e la malmostosa ricamata sul cuore. Per chi lascia sul visualizzato e brilla lo stesso.</p>
+          <div class="seg seg--tee" role="radiogroup" aria-label="Colore"><button type="button" role="radio" aria-checked="true" data-tee="bianca">Bianca</button><button type="button" role="radio" aria-checked="false" data-tee="fucsia">Fucsia</button><button type="button" role="radio" aria-checked="false" data-tee="nera">Nera</button></div>
+        </article>
+        <article class="card merch span-6" data-merch="malamente">
+          <figure class="merch__art"><img src="img/merch_malamente_rosa-800.webp" srcset="img/merch_malamente_rosa-800.webp 800w, img/merch_malamente_rosa-1200.webp 1200w" sizes="(max-width: 639px) 342px, 600px" alt="Maglietta Malamente, rosa: davanti e dietro" width="1200" height="900" loading="lazy" data-source="client" data-subject="the brand's merch"></figure>
+          <h3>Maglietta Malamente</h3>
+          <p>La tigre ricamata sulla schiena e la malmostosa sul petto, perché il voto te l'ha dato lei. Per chi risponde «ok» e sparisce per tre giorni.</p>
+          <div class="seg seg--tee" role="radiogroup" aria-label="Colore"><button type="button" role="radio" aria-checked="true" data-tee="rosa">Rosa</button><button type="button" role="radio" aria-checked="false" data-tee="nera">Nera</button><button type="button" role="radio" aria-checked="false" data-tee="bianca">Bianca</button></div>
+        </article>
+      </div>
+      <p class="merch__note t-small muted">Il merch non esiste ancora: stiamo raccogliendo conferme per farlo.</p>
+    </div>
+  </section>
+
   <section class="section" id="domande" aria-labelledby="domande-h">
     <div class="wrap grid grid--top">
       <div class="span-6">
@@ -392,7 +427,7 @@
   <div class="wrap">
     <div class="closing__cta close--word">
       <div class="section-head--split">
-        <div><h2 id="close-h">Scarica l'APK</h2><p class="t-lead">Versione 0.2.1, 16 MB, per Android 13 o più recente.</p></div>
+        <div><h2 id="close-h">Scarica l'APK</h2><p class="t-lead">Versione 0.2.2, 16 MB, per Android 13 o più recente.</p></div>
         <a class="btn btn--primary" href="https://github.com/davide-santaniello-eng/Malmostosa/releases/latest">Scarica l'APK<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
       </div>
       <p class="close__word brandname" aria-hidden="true">Malmostosa</p>
@@ -401,7 +436,7 @@
       <div class="grid">
         <div class="span-4 stack-4">
           <a class="nav__logo" href="#top"><img class="logo" src="img/logo.png" width="515" height="118" alt="Malmostosa"></a>
-          <p class="footer__lede">App Android open source che legge le tue chat di Instagram sul telefono.</p>
+          <p class="footer__lede">App open source, per Android e iPhone, che legge le tue chat di Instagram sul telefono.</p>
         </div>
         <div class="span-2 start-7 footer__col"><h3>App</h3><ul><li><a href="#app">Le schede</a></li><li><a href="#specchio">Lo specchio</a></li><li><a href="#privacy">Privacy</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Progetto</h3><ul><li><a href="https://github.com/davide-santaniello-eng/Malmostosa">Codice su GitHub</a></li><li><a href="https://github.com/davide-santaniello-eng/Malmostosa/blob/main/LICENSE">Licenza</a></li><li><a href="https://github.com/davide-santaniello-eng/Malmostosa/blob/main/MARCHIO.md">Marchio</a></li></ul></div>
@@ -431,6 +466,18 @@
       document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
     }));
   })();
+</script>
+<script>
+  // merch: each colour button swaps the photo
+  document.querySelectorAll('[data-merch]').forEach(card => {
+    const key = card.dataset.merch, img = card.querySelector('img'), name = card.querySelector('h3').textContent;
+    card.querySelectorAll('[data-tee]').forEach(b => b.addEventListener('click', () => {
+      const base = `img/merch_${key}_${b.dataset.tee}`;
+      img.src = `${base}-800.webp`; img.srcset = `${base}-800.webp 800w, ${base}-1200.webp 1200w`;
+      img.alt = `${name}, ${b.textContent.toLowerCase()}: davanti e dietro`;
+      card.querySelectorAll('[data-tee]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    }));
+  });
 </script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
