@@ -119,6 +119,8 @@
   /* each section paints on its own ground and covers the one before: nothing of a section (the pinned
      chapters' stage above all) can show through the next one, whatever the screen or the browser */
   main > section { isolation: isolate; background-color: var(--p-bg); }
+  /* the questions in two columns, now that the section has no picture */
+  @media (min-width: 900px) { #domande .faq { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s-7); } #domande .faq > :nth-child(2) { padding-top: 0; } }
   /* one phone per section, drawn here; its screens slide by themselves (a pause button, the dots, hover and
      focus stop them; reduced motion starts them stopped) */
   .phone-col { display: flex; justify-content: center; }
