@@ -14,9 +14,9 @@
 </p>
 
 <p align="center">
-  <a href="https://davide-santaniello-eng.github.io/Malmostosa/"><b>Sito</b></a> ·
-  <a href="https://davide-santaniello-eng.github.io/Malmostosa/app/"><b>Webapp per iPhone</b></a> ·
-  <a href="https://github.com/davide-santaniello-eng/Malmostosa/releases/latest"><b>Scarica l'APK per Android</b></a>
+  <a href="https://malmostosa.github.io/"><b>Sito</b></a> ·
+  <a href="https://malmostosa.github.io/app/"><b>Webapp per iPhone</b></a> ·
+  <a href="https://github.com/malmostosa/malmostosa.github.io/releases/latest"><b>Scarica l'APK per Android</b></a>
 </p>
 
 <p align="center">
@@ -81,7 +81,7 @@ Il codice è aperto proprio per questo: non devi fidarti, puoi controllare.
 
 ## Installarla
 
-**Android.** Scarica l'APK dall'ultima [Release](https://github.com/davide-santaniello-eng/Malmostosa/releases/latest) e aprilo sul telefono. Android ti chiederà di permettere l'installazione da quella app, per esempio dal browser o da File. Serve Android 13 o più recente, su un processore a 64 bit (arm64).
+**Android.** Scarica l'APK dall'ultima [Release](https://github.com/malmostosa/malmostosa.github.io/releases/latest) e aprilo sul telefono. Android ti chiederà di permettere l'installazione da quella app, per esempio dal browser o da File. Serve Android 13 o più recente, su un processore a 64 bit (arm64).
 
 Per controllare che l'APK sia quello originale, l'impronta SHA-256 del certificato di firma è:
 
@@ -98,9 +98,9 @@ cd android
 
 I dettagli (telefono in modalità sviluppatore, import dell'export, export successivi) sono in [android/LEGGIMI.md](android/LEGGIMI.md).
 
-**Sito:** https://davide-santaniello-eng.github.io/Malmostosa/
+**Sito:** https://malmostosa.github.io/
 
-**iPhone.** Apri https://davide-santaniello-eng.github.io/Malmostosa/app/ in Safari e tocca Condividi › Aggiungi alla schermata Home. Funziona anche senza rete, e i dati restano nel telefono: la webapp non manda niente a nessun server.
+**iPhone.** Apri https://malmostosa.github.io/app/ in Safari e tocca Condividi › Aggiungi alla schermata Home. Funziona anche senza rete, e i dati restano nel telefono: la webapp non manda niente a nessun server.
 
 ### L'export di Instagram
 

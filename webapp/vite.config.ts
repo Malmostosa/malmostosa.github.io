@@ -46,7 +46,7 @@ function csp(): Plugin {
 }
 
 export default defineConfig({
-  // relative paths: the build works under any subpath (it ships under /Malmostosa/app/)
+  // relative paths: the build works under any subpath (it ships under /app/)
   base: './',
   build: { target: ['safari16.4', 'es2022'], assetsInlineLimit: 0 },
   server: { fs: { allow: ['..'] } },

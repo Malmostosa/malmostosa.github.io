@@ -35,8 +35,8 @@ import java.time.LocalDate
  * Only the owner's own counts and label go in it: no names, no messages.
  */
 object Recap {
-    const val SITE = "https://davide-santaniello-eng.github.io/Malmostosa/"
-    private const val SITE_SHORT = "davide-santaniello-eng.github.io/Malmostosa"
+    const val SITE = "https://malmostosa.github.io/"
+    private const val SITE_SHORT = "malmostosa.github.io"
 
     data class Data(val label: String, val mal: Int, val mis: Int, val pre: Int, val why: List<String>, val next: String?, val progress: Float)
 
