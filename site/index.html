@@ -42,9 +42,6 @@
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-<link rel="modulepreload" href="assets/moments/moments.js">
-<link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/pinned-chapters/moment.js">
 <style>
   /* the client's own logo face: the spray-paint lettering of the Malmostosa garments */
   @font-face { font-family: "Malm Paint"; src: url("img/rubik-wet-paint-400-latin.woff2") format("woff2"); font-display: swap; }
@@ -122,9 +119,6 @@
   /* each section paints on its own ground and covers the one before: nothing of a section (the pinned
      chapters' stage above all) can show through the next one, whatever the screen or the browser */
   main > section { isolation: isolate; background-color: var(--p-bg); }
-  main > section#app { overflow: clip; }
-  /* at rest (phones, tablets, reduced motion) one phone for the whole section: the first step's */
-  main > section#app:not(.is-live) .mo-pc__step:not(:first-child) .mo-pc__visual { display: none; }
   /* one phone per section, drawn here; its screens slide by themselves (a pause button, the dots, hover and
      focus stop them; reduced motion starts them stopped) */
   .phone-col { display: flex; justify-content: center; }
@@ -169,9 +163,6 @@
   #perche .mascots { display: grid; gap: var(--s-5); }
   @media (max-width: 639px) {
     .pair { gap: 12px; }
-    main > section#app[data-moment]:not(.is-live) .mo-pc__visual > img { aspect-ratio: 4 / 3; max-height: none; object-fit: contain; }
-    /* the chapters stack on a phone: their four steps fill two whole screens, so the next section starts on a screen line */
-    main > section#app[data-moment]:not(.is-live) { min-height: 100lvh; }
   }
 </style>
 </head>
@@ -180,7 +171,7 @@
      deal: hero product (the four real app screens as one cut-out across the stage), nav nav-cards, close close-word,
      footer footer-columns, rhythm space, buttons arrow, mark: the client's own wordmark (spray-paint face), grounds none
      palette: the app's own colours (start.mjs brand: #090909 ground, #ec1c76 fuchsia), pairing bricolage
-     moments: pinned-chapters in #app -->
+     moments: none (the pinned chapters of #app were removed on request) -->
 
 <header class="nav">
   <div class="wrap nav__bar">
@@ -188,28 +179,6 @@
     <a class="nav__logo" href="#top"><img class="logo" src="img/logo.png" width="515" height="118" alt="Malmostosa"></a>
     <nav class="nav__links" aria-label="Principale">
       <div class="nav__item"><a class="nav__link" href="#perche">Perché</a></div>
-      <div class="nav__item">
-        <a class="nav__link" href="#app">Schede <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <div class="nav__menu">
-          <div class="wrap grid">
-            <a class="menu-card span-4" href="#app">
-              <div class="panel"><img class="frame__img" src="img/nav_malmostometro_tel.webp" width="860" height="645" alt="Il Malmostometro con le chat divise in malmostose, preciose e misteriose" loading="lazy"></div>
-              <span class="t-card">Malmostometro</span>
-              <span class="t-small muted">Il voto di ogni chat, con i motivi</span>
-            </a>
-            <a class="menu-card span-4" href="#app">
-              <div class="panel"><img class="frame__img" src="img/nav_innamorarla_tel.webp" width="860" height="645" alt="Falla innamorarla con le chat da ricontattare" loading="lazy"></div>
-              <span class="t-card">Falla innamorarla</span>
-              <span class="t-small muted">Chi ricontattare e cosa ha funzionato</span>
-            </a>
-            <a class="menu-card span-4" href="#specchio">
-              <div class="panel"><img class="frame__img" src="img/nav_malamente_tel.webp" width="860" height="645" alt="Sei un Malamente? nel Malmostometro, con il verdetto sul tuo lato delle chat" loading="lazy"></div>
-              <span class="t-card">Sei un Malamente?</span>
-              <span class="t-small muted">Lo stesso metro, usato su di te</span>
-            </a>
-          </div>
-        </div>
-      </div>
       <div class="nav__item"><a class="nav__link" href="#prova">Provalo</a></div>
       <div class="nav__item"><a class="nav__link" href="#specchio">Specchio</a></div>
       <div class="nav__item"><a class="nav__link" href="#privacy">Privacy</a></div>
@@ -268,40 +237,6 @@
     </div>
   </section>
 
-  <!-- pinned-chapters (references/moments.md): two screens tall, four steps, one screen picture each -->
-  <section class="section" id="app" style="--h: 2; --hm: 1" data-moment="pinned-chapters" aria-labelledby="app-h">
-    <div class="wrap mo-pc__grid">
-      <div class="mo-pc__text">
-        <h2 id="app-h">Le schede di Malmostosa</h2>
-        <ol class="mo-pc__steps">
-          <li class="mo-pc__step">
-            <h3>Prepara la risposta giusta</h3>
-            <p>Incolli il messaggio o alleghi lo screenshot: l'app prepara per Gemini un testo senza nomi, e lo mandi solo se vuoi.</p>
-            <figure class="mo-pc__visual"><img src="img/ch_rispondi_tel-640.webp" srcset="img/ch_rispondi_tel-640.webp 640w, img/ch_rispondi_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="La scheda Rispondi con la chat scelta e il riquadro Ti ha scritto" width="1080" height="810" loading="lazy"></figure>
-          </li>
-          <li class="mo-pc__step">
-            <h3>Dà un voto a ogni chat</h3>
-            <p>Malmostosa, preciosa o misteriosa, con i motivi: quanto ti scrive, dopo quanto, chi riapre la conversazione.</p>
-            <figure class="mo-pc__visual"><img src="img/ch_malmostometro_tel-640.webp" srcset="img/ch_malmostometro_tel-640.webp 640w, img/ch_malmostometro_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Il Malmostometro con le chat divise per verdetto" width="1080" height="810" loading="lazy"></figure>
-          </li>
-          <li class="mo-pc__step">
-            <h3>Trova chi ricontattare</h3>
-            <p>Le chat ferme da una a quattro settimane, poi le fasi delle storie andate bene, con le tue frasi che hanno funzionato.</p>
-            <figure class="mo-pc__visual"><img src="img/ch_ricontattare_tel-640.webp" srcset="img/ch_ricontattare_tel-640.webp 640w, img/ch_ricontattare_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Falla innamorarla con le chat da ricontattare" width="1080" height="810" loading="lazy"></figure>
-          </li>
-          <li class="mo-pc__step">
-            <h3>Conta tutto il resto</h3>
-            <p>Messaggi al mese, orari, tempi di risposta e red flag, come "bro" o "ti vedo come un'amica".</p>
-            <figure class="mo-pc__visual"><img src="img/ch_analytics_tel-640.webp" srcset="img/ch_analytics_tel-640.webp 640w, img/ch_analytics_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Analytics con i numeri delle tue chat" width="1080" height="810" loading="lazy"></figure>
-          </li>
-        </ol>
-        <p class="app-readme"><a class="link" href="https://github.com/malmostosa/malmostosa.github.io#cosa-fa">Leggi le schede nel README</a></p>
-      </div>
-      <div class="mo-pc__visuals frame"></div>
-    </div>
-  </section>
-
-  <!-- live: the app's own elements rebuilt in HTML with the demo export's numbers; one switch says who you are -->
   <section class="section g2" id="prova" data-pf="m" data-bg="dark" aria-labelledby="prova-h">
     <div class="wrap">
       <div class="group">
@@ -502,7 +437,7 @@
           <a class="nav__logo" href="#top"><img class="logo" src="img/logo.png" width="515" height="118" alt="Malmostosa"></a>
           <p class="footer__lede">App open source, per Android e iPhone, che legge le tue chat di Instagram sul telefono.</p>
         </div>
-        <div class="span-2 start-7 footer__col"><h3>App</h3><ul><li><a href="#app">Le schede</a></li><li><a href="#specchio">Lo specchio</a></li><li><a href="#privacy">Privacy</a></li><li><a href="analisi-dati.html">Analisi dati</a></li></ul></div>
+        <div class="span-2 start-7 footer__col"><h3>App</h3><ul><li><a href="#specchio">Lo specchio</a></li><li><a href="#privacy">Privacy</a></li><li><a href="analisi-dati.html">Analisi dati</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Progetto</h3><ul><li><a href="https://github.com/malmostosa/malmostosa.github.io">Codice su GitHub</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/blob/main/LICENSE">Licenza</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/blob/main/MARCHIO.md">Marchio</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Aiuto</h3><ul><li><a href="#domande">Domande</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/issues">Segnala un problema</a></li></ul></div>
       </div>

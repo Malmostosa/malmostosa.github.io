@@ -119,9 +119,6 @@
   /* each section paints on its own ground and covers the one before: nothing of a section (the pinned
      chapters' stage above all) can show through the next one, whatever the screen or the browser */
   main > section { isolation: isolate; background-color: var(--p-bg); }
-  main > section#app { overflow: clip; }
-  /* at rest (phones, tablets, reduced motion) one phone for the whole section: the first step's */
-  main > section#app:not(.is-live) .mo-pc__step:not(:first-child) .mo-pc__visual { display: none; }
   /* one phone per section, drawn here; its screens slide by themselves (a pause button, the dots, hover and
      focus stop them; reduced motion starts them stopped) */
   .phone-col { display: flex; justify-content: center; }
@@ -166,9 +163,6 @@
   #perche .mascots { display: grid; gap: var(--s-5); }
   @media (max-width: 639px) {
     .pair { gap: 12px; }
-    main > section#app[data-moment]:not(.is-live) .mo-pc__visual > img { aspect-ratio: 4 / 3; max-height: none; object-fit: contain; }
-    /* the chapters stack on a phone: their four steps fill two whole screens, so the next section starts on a screen line */
-    main > section#app[data-moment]:not(.is-live) { min-height: 100lvh; }
   }
 </style>
 <style>
@@ -556,7 +550,7 @@
           <a class="nav__logo" href="index.html"><img class="logo" src="img/logo.png" width="515" height="118" alt="Malmostosa"></a>
           <p class="footer__lede">App open source, per Android e iPhone, che legge le tue chat di Instagram sul telefono.</p>
         </div>
-        <div class="span-2 start-7 footer__col"><h3>App</h3><ul><li><a href="index.html#app">Le schede</a></li><li><a href="index.html#specchio">Lo specchio</a></li><li><a href="index.html#privacy">Privacy</a></li><li><a href="analisi-dati.html">Analisi dati</a></li></ul></div>
+        <div class="span-2 start-7 footer__col"><h3>App</h3><ul><li><a href="index.html#specchio">Lo specchio</a></li><li><a href="index.html#privacy">Privacy</a></li><li><a href="analisi-dati.html">Analisi dati</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Progetto</h3><ul><li><a href="https://github.com/malmostosa/malmostosa.github.io">Codice su GitHub</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/blob/main/LICENSE">Licenza</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/blob/main/MARCHIO.md">Marchio</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Aiuto</h3><ul><li><a href="index.html#domande">Domande</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/issues">Segnala un problema</a></li></ul></div>
       </div>
