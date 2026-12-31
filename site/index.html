@@ -119,6 +119,12 @@
   @media (prefers-reduced-motion: reduce) { .fn i, .lv__bar i, .rc img { transition: none; } }
   #perche .mascot { display: flex; justify-content: center; }
   #perche .mascot img { display: block; height: min(620px, 64svh); width: auto; }
+  /* each section paints on its own ground and covers the one before: nothing of a section (the pinned
+     chapters' stage above all) can show through the next one, whatever the screen or the browser */
+  main > section { isolation: isolate; background-color: var(--p-bg); }
+  main > section#app { overflow: clip; }
+  /* at rest (phones, tablets, reduced motion) one phone for the whole section: the first step's */
+  main > section#app:not(.is-live) .mo-pc__step:not(:first-child) .mo-pc__visual { display: none; }
   /* one phone per section, drawn here; its screens slide by themselves (a pause button, the dots, hover and
      focus stop them; reduced motion starts them stopped) */
   .phone-col { display: flex; justify-content: center; }
@@ -165,7 +171,7 @@
     .pair { gap: 12px; }
     main > section#app[data-moment]:not(.is-live) .mo-pc__visual > img { aspect-ratio: 4 / 3; max-height: none; object-fit: contain; }
     /* the chapters stack on a phone: their four steps fill two whole screens, so the next section starts on a screen line */
-    main > section#app[data-moment]:not(.is-live) { min-height: calc(2 * 100lvh); }
+    main > section#app[data-moment]:not(.is-live) { min-height: 100lvh; }
   }
 </style>
 </head>
@@ -263,7 +269,7 @@
   </section>
 
   <!-- pinned-chapters (references/moments.md): two screens tall, four steps, one screen picture each -->
-  <section class="section" id="app" style="--h: 2; --hm: 2" data-moment="pinned-chapters" aria-labelledby="app-h">
+  <section class="section" id="app" style="--h: 2; --hm: 1" data-moment="pinned-chapters" aria-labelledby="app-h">
     <div class="wrap mo-pc__grid">
       <div class="mo-pc__text">
         <h2 id="app-h">Le schede di Malmostosa</h2>
