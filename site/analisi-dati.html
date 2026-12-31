@@ -116,6 +116,38 @@
   @media (prefers-reduced-motion: reduce) { .fn i, .lv__bar i, .rc img { transition: none; } }
   #perche .mascot { display: flex; justify-content: center; }
   #perche .mascot img { display: block; height: min(620px, 64svh); width: auto; }
+  /* one phone per section, drawn here; its screens slide by themselves (a pause button, the dots, hover and
+     focus stop them; reduced motion starts them stopped) */
+  .phone-col { display: flex; justify-content: center; }
+  .phone-wrap { display: grid; justify-items: center; gap: var(--s-3); }
+  .phone { --ph: min(68svh, 640px); position: relative; margin: 0; height: var(--ph); width: calc(var(--ph) * 1169 / 2476); box-sizing: border-box; padding: calc(var(--ph) * .016);
+    border-radius: 13% / 6.1%; background: #161416; box-shadow: inset 0 0 0 2px #4e464e, inset 0 0 0 5px #161416, 0 28px 60px -34px rgba(0, 0, 0, .7); }
+  .phone::before { content: ""; position: absolute; top: 3.2%; left: 50%; width: 4.4%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: #08080a; box-shadow: 0 0 0 1px #2a282e; z-index: 2; }
+  .phone::after { content: ""; position: absolute; right: -1.2%; top: 21%; width: 1.4%; height: 9%; border-radius: 0 4px 4px 0; background: #2a262a; box-shadow: 0 140% 0 #2a262a; }
+  .phone__screen { width: 100%; height: 100%; overflow: hidden; border-radius: 10% / 4.6%; background: #000; }
+  .phone__track { display: flex; height: 100%; transition: transform .7s cubic-bezier(.65, 0, .35, 1); }
+  .phone__track > img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .phone__ctrl { display: flex; align-items: center; gap: 2px; }
+  .phone__dot { width: 32px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .phone__dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: color-mix(in oklab, var(--p-ink) 28%, transparent); transition: background .2s, transform .2s; }
+  .phone__dot[aria-current="true"]::before { background: var(--p-accent); transform: scale(1.25); }
+  .phone__pause { width: 44px; height: 44px; margin-left: 6px; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--p-ink) 18%, transparent); background: none; color: var(--p-ink); cursor: pointer; display: grid; place-items: center; }
+  .phone__pause svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .phone__pause .i-play { display: none; fill: currentColor; }
+  .phone__pause[aria-pressed="true"] .i-play { display: block; } .phone__pause[aria-pressed="true"] .i-pause { display: none; }
+  .hero__stage:has(> .phone-wrap) { background: none; border-radius: 0; overflow: visible; display: flex; justify-content: center; }
+  /* under 900px the phone sits under the words: the hero grows to hold it */
+  @media (max-width: 899px) { main > .hero.hero--phone { height: auto; min-height: 100svh; grid-template-rows: auto; } main > .hero.hero--phone > .wrap { height: auto; grid-template-rows: auto; } main > .hero.hero--phone > .wrap > .hero-text { height: auto; min-height: 0; } main > .hero.hero--phone .hero__stage { height: auto; min-height: 0; margin-bottom: 0; flex: none; aspect-ratio: auto; } }
+  /* the hero: the words left, the phone right, both on the first screen */
+  @media (min-width: 900px) {
+    .hero--phone .hero__in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s-7); }
+    .hero--phone .hero__head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-5); }
+    .hero--phone .hero__head .btn-row { justify-content: flex-start; }
+    .hero--phone .hero__stage { margin: 0; min-height: 0; }
+    .phone-wrap--hero .phone { --ph: min(calc(100svh - 230px), 660px); }
+  }
+  @media (max-width: 639px) { .phone { --ph: min(135vw, 550px); } .phone-wrap--hero .phone { --ph: min(118vw, 466px); } }
+  @media (prefers-reduced-motion: reduce) { .phone__track { transition: none; } }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); align-items: start; }
   /* from 1280px up a section starts at its screens and grows past them, never over the next one
      (system.css only lets it grow below 1280px; a short laptop screen laid text over the next section) */

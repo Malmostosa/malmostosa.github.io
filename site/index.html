@@ -119,6 +119,38 @@
   @media (prefers-reduced-motion: reduce) { .fn i, .lv__bar i, .rc img { transition: none; } }
   #perche .mascot { display: flex; justify-content: center; }
   #perche .mascot img { display: block; height: min(620px, 64svh); width: auto; }
+  /* one phone per section, drawn here; its screens slide by themselves (a pause button, the dots, hover and
+     focus stop them; reduced motion starts them stopped) */
+  .phone-col { display: flex; justify-content: center; }
+  .phone-wrap { display: grid; justify-items: center; gap: var(--s-3); }
+  .phone { --ph: min(68svh, 640px); position: relative; margin: 0; height: var(--ph); width: calc(var(--ph) * 1169 / 2476); box-sizing: border-box; padding: calc(var(--ph) * .016);
+    border-radius: 13% / 6.1%; background: #161416; box-shadow: inset 0 0 0 2px #4e464e, inset 0 0 0 5px #161416, 0 28px 60px -34px rgba(0, 0, 0, .7); }
+  .phone::before { content: ""; position: absolute; top: 3.2%; left: 50%; width: 4.4%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: #08080a; box-shadow: 0 0 0 1px #2a282e; z-index: 2; }
+  .phone::after { content: ""; position: absolute; right: -1.2%; top: 21%; width: 1.4%; height: 9%; border-radius: 0 4px 4px 0; background: #2a262a; box-shadow: 0 140% 0 #2a262a; }
+  .phone__screen { width: 100%; height: 100%; overflow: hidden; border-radius: 10% / 4.6%; background: #000; }
+  .phone__track { display: flex; height: 100%; transition: transform .7s cubic-bezier(.65, 0, .35, 1); }
+  .phone__track > img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .phone__ctrl { display: flex; align-items: center; gap: 2px; }
+  .phone__dot { width: 32px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .phone__dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: color-mix(in oklab, var(--p-ink) 28%, transparent); transition: background .2s, transform .2s; }
+  .phone__dot[aria-current="true"]::before { background: var(--p-accent); transform: scale(1.25); }
+  .phone__pause { width: 44px; height: 44px; margin-left: 6px; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--p-ink) 18%, transparent); background: none; color: var(--p-ink); cursor: pointer; display: grid; place-items: center; }
+  .phone__pause svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .phone__pause .i-play { display: none; fill: currentColor; }
+  .phone__pause[aria-pressed="true"] .i-play { display: block; } .phone__pause[aria-pressed="true"] .i-pause { display: none; }
+  .hero__stage:has(> .phone-wrap) { background: none; border-radius: 0; overflow: visible; display: flex; justify-content: center; }
+  /* under 900px the phone sits under the words: the hero grows to hold it */
+  @media (max-width: 899px) { main > .hero.hero--phone { height: auto; min-height: 100svh; grid-template-rows: auto; } main > .hero.hero--phone > .wrap { height: auto; grid-template-rows: auto; } main > .hero.hero--phone > .wrap > .hero-text { height: auto; min-height: 0; } main > .hero.hero--phone .hero__stage { height: auto; min-height: 0; margin-bottom: 0; flex: none; aspect-ratio: auto; } }
+  /* the hero: the words left, the phone right, both on the first screen */
+  @media (min-width: 900px) {
+    .hero--phone .hero__in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s-7); }
+    .hero--phone .hero__head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-5); }
+    .hero--phone .hero__head .btn-row { justify-content: flex-start; }
+    .hero--phone .hero__stage { margin: 0; min-height: 0; }
+    .phone-wrap--hero .phone { --ph: min(calc(100svh - 230px), 660px); }
+  }
+  @media (max-width: 639px) { .phone { --ph: min(135vw, 550px); } .phone-wrap--hero .phone { --ph: min(118vw, 466px); } }
+  @media (prefers-reduced-motion: reduce) { .phone__track { transition: none; } }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); align-items: start; }
   /* from 1280px up a section starts at its screens and grows past them, never over the next one
      (system.css only lets it grow below 1280px; a short laptop screen laid text over the next section) */
@@ -155,17 +187,17 @@
         <div class="nav__menu">
           <div class="wrap grid">
             <a class="menu-card span-4" href="#app">
-              <div class="panel"><img class="frame__img" src="img/nav_ch_dark_5_ragazze_tel.webp" width="860" height="645" alt="Due schermate del Malmostometro: le chat divise in malmostose, preciose e misteriose, poi Sei un Malamente? e Occasioni perse" loading="lazy"></div>
+              <div class="panel"><img class="frame__img" src="img/nav_malmostometro_tel.webp" width="860" height="645" alt="Il Malmostometro con le chat divise in malmostose, preciose e misteriose" loading="lazy"></div>
               <span class="t-card">Malmostometro</span>
               <span class="t-small muted">Il voto di ogni chat, con i motivi</span>
             </a>
             <a class="menu-card span-4" href="#app">
-              <div class="panel"><img class="frame__img" src="img/nav_ch_dark_8b_da_ricontattare_tel.webp" width="860" height="645" alt="Due schermate di Falla innamorarla: le chat da ricontattare e le fasi delle storie andate bene" loading="lazy"></div>
+              <div class="panel"><img class="frame__img" src="img/nav_innamorarla_tel.webp" width="860" height="645" alt="Falla innamorarla con le chat da ricontattare" loading="lazy"></div>
               <span class="t-card">Falla innamorarla</span>
               <span class="t-small muted">Chi ricontattare e cosa ha funzionato</span>
             </a>
             <a class="menu-card span-4" href="#specchio">
-              <div class="panel"><img class="frame__img" src="img/nav_dark_3d_malamente_tel.webp" width="860" height="645" alt="Sei un Malamente? e Sei una Malmostosa? nel Malmostometro, profilo ragazzo e profilo ragazza" loading="lazy"></div>
+              <div class="panel"><img class="frame__img" src="img/nav_malamente_tel.webp" width="860" height="645" alt="Sei un Malamente? nel Malmostometro, con il verdetto sul tuo lato delle chat" loading="lazy"></div>
               <span class="t-card">Sei un Malamente?</span>
               <span class="t-small muted">Lo stesso metro, usato su di te</span>
             </a>
@@ -189,7 +221,7 @@
 </header>
 
 <main id="top">
-  <section class="hero hero--product" data-enter aria-labelledby="hero-h">
+  <section class="hero hero--product hero--phone" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text hero__in">
       <div class="hero__head">
         <div>
@@ -202,7 +234,10 @@
         </div>
       </div>
       <div class="hero__stage">
-        <img class="is-cutout" src="img/hero_tel.webp" srcset="img/hero_tel-1100.webp 1100w, img/hero_tel.webp 2340w" sizes="(max-width: 639px) 342px, 1104px" alt="Quattro schermate dell'app: Rispondi, Malmostometro, Falla innamorarla e Analytics, con i dati di esempio" width="2340" height="1200" fetchpriority="high" data-source="client" data-subject="the app's own screens">
+        <div class="phone-wrap phone-wrap--hero" data-phone>
+          <figure class="phone" role="group" aria-roledescription="schermate" aria-label="Le schede dell'app, con i dati di esempio"><div class="phone__screen"><div class="phone__track"><img src="img/scr_dark_1_rispondi-540.webp" srcset="img/scr_dark_1_rispondi-540.webp 540w, img/scr_dark_1_rispondi.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Rispondi: la chat scelta, il riquadro Ti ha scritto e il messaggio da incollare" width="1080" height="2400" fetchpriority="high"><img src="img/scr_dark_5_ragazze-540.webp" srcset="img/scr_dark_5_ragazze-540.webp 540w, img/scr_dark_5_ragazze.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Il Malmostometro con le chat divise in malmostose, preciose e misteriose" width="1080" height="2400" loading="lazy"><img src="img/scr_dark_8_falla_innamorarla-540.webp" srcset="img/scr_dark_8_falla_innamorarla-540.webp 540w, img/scr_dark_8_falla_innamorarla.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Falla innamorarla: le fasi delle storie andate bene" width="1080" height="2400" loading="lazy"><img src="img/scr_dark_3_analytics-540.webp" srcset="img/scr_dark_3_analytics-540.webp 540w, img/scr_dark_3_analytics.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Analytics: i messaggi, chi inizia le conversazioni e il tempo di risposta" width="1080" height="2400" loading="lazy"><img src="img/scr_dark_4_malmostose-540.webp" srcset="img/scr_dark_4_malmostose-540.webp 540w, img/scr_dark_4_malmostose.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Mentirose: gli account che segui e che non ti seguono" width="1080" height="2400" loading="lazy"></div></div></figure>
+          <div class="phone__ctrl"><button type="button" class="phone__dot" aria-label="Schermata 1 di 5" aria-current="true"></button><button type="button" class="phone__dot" aria-label="Schermata 2 di 5" aria-current="false"></button><button type="button" class="phone__dot" aria-label="Schermata 3 di 5" aria-current="false"></button><button type="button" class="phone__dot" aria-label="Schermata 4 di 5" aria-current="false"></button><button type="button" class="phone__dot" aria-label="Schermata 5 di 5" aria-current="false"></button><button type="button" class="phone__pause" aria-pressed="false" aria-label="Ferma le schermate"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3v10M11 3v10"/><path class="i-play" d="M5 3l8 5-8 5z"/></svg></button></div>
+        </div>
       </div>
     </div></div>
   </section>
@@ -236,22 +271,22 @@
           <li class="mo-pc__step">
             <h3>Prepara la risposta giusta</h3>
             <p>Incolli il messaggio o alleghi lo screenshot: l'app prepara per Gemini un testo senza nomi, e lo mandi solo se vuoi.</p>
-            <figure class="mo-pc__visual"><img src="img/ch_dark_2_risposte_tel-640.webp" srcset="img/ch_dark_2_risposte_tel-640.webp 640w, img/ch_dark_2_risposte_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Due schermate di Rispondi: la chat scelta con il riquadro Ti ha scritto, poi le risposte pronte" width="1080" height="810" loading="lazy"></figure>
+            <figure class="mo-pc__visual"><img src="img/ch_rispondi_tel-640.webp" srcset="img/ch_rispondi_tel-640.webp 640w, img/ch_rispondi_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="La scheda Rispondi con la chat scelta e il riquadro Ti ha scritto" width="1080" height="810" loading="lazy"></figure>
           </li>
           <li class="mo-pc__step">
             <h3>Dà un voto a ogni chat</h3>
             <p>Malmostosa, preciosa o misteriosa, con i motivi: quanto ti scrive, dopo quanto, chi riapre la conversazione.</p>
-            <figure class="mo-pc__visual"><img src="img/ch_dark_5_ragazze_tel-640.webp" srcset="img/ch_dark_5_ragazze_tel-640.webp 640w, img/ch_dark_5_ragazze_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Due schermate del Malmostometro: le chat divise per verdetto, poi Sei un Malamente? e Occasioni perse" width="1080" height="810" loading="lazy"></figure>
+            <figure class="mo-pc__visual"><img src="img/ch_malmostometro_tel-640.webp" srcset="img/ch_malmostometro_tel-640.webp 640w, img/ch_malmostometro_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Il Malmostometro con le chat divise per verdetto" width="1080" height="810" loading="lazy"></figure>
           </li>
           <li class="mo-pc__step">
             <h3>Trova chi ricontattare</h3>
             <p>Le chat ferme da una a quattro settimane, poi le fasi delle storie andate bene, con le tue frasi che hanno funzionato.</p>
-            <figure class="mo-pc__visual"><img src="img/ch_dark_8b_da_ricontattare_tel-640.webp" srcset="img/ch_dark_8b_da_ricontattare_tel-640.webp 640w, img/ch_dark_8b_da_ricontattare_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Due schermate di Falla innamorarla: le chat da ricontattare e le fasi delle storie andate bene" width="1080" height="810" loading="lazy"></figure>
+            <figure class="mo-pc__visual"><img src="img/ch_ricontattare_tel-640.webp" srcset="img/ch_ricontattare_tel-640.webp 640w, img/ch_ricontattare_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Falla innamorarla con le chat da ricontattare" width="1080" height="810" loading="lazy"></figure>
           </li>
           <li class="mo-pc__step">
             <h3>Conta tutto il resto</h3>
             <p>Messaggi al mese, orari, tempi di risposta e red flag, come "bro" o "ti vedo come un'amica".</p>
-            <figure class="mo-pc__visual"><img src="img/ch_dark_3_analytics_tel-640.webp" srcset="img/ch_dark_3_analytics_tel-640.webp 640w, img/ch_dark_3_analytics_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Due schermate di Analytics: i numeri delle tue chat, poi gli orari in cui ti rispondono prima e il percorso fino all'appuntamento" width="1080" height="810" loading="lazy"></figure>
+            <figure class="mo-pc__visual"><img src="img/ch_analytics_tel-640.webp" srcset="img/ch_analytics_tel-640.webp 640w, img/ch_analytics_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Analytics con i numeri delle tue chat" width="1080" height="810" loading="lazy"></figure>
           </li>
         </ol>
         <p class="app-readme"><a class="link" href="https://github.com/malmostosa/malmostosa.github.io#cosa-fa">Leggi le schede nel README</a></p>
@@ -358,9 +393,11 @@
           <p>I dati dicono che le chat andate bene avevano un solo trucco: rispondere, fare domande, farsi vivi. Rivoluzionario, lo sappiamo.</p>
         </div>
       </div>
-      <div class="pair span-6 start-7">
-        <figure class="device"><img src="img/dark_3d_malamente_tel-600.webp" srcset="img/dark_3d_malamente_tel-600.webp 600w, img/dark_3d_malamente_tel.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Sei un Malamente? nel Malmostometro, con il verdetto sul tuo lato delle chat e le occasioni perse, profilo ragazzo" width="1169" height="2476" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
-        <figure class="device"><img src="img/lei_dark_3d_malamente_tel-600.webp" srcset="img/lei_dark_3d_malamente_tel-600.webp 600w, img/lei_dark_3d_malamente_tel.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Sei una Malmostosa? nel Malmostometro, con lo stesso verdetto e le occasioni perse, profilo ragazza" width="1169" height="2476" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
+      <div class="span-6 start-7 phone-col">
+        <div class="phone-wrap" data-phone>
+          <figure class="phone" role="group" aria-roledescription="schermate" aria-label="Il tuo lato della chat, nei due profili"><div class="phone__screen"><div class="phone__track"><img src="img/scr_dark_5b_occasioni_perse-540.webp" srcset="img/scr_dark_5b_occasioni_perse-540.webp 540w, img/scr_dark_5b_occasioni_perse.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Sei un Malamente? nel Malmostometro, con il verdetto sul tuo lato delle chat e le occasioni perse, profilo ragazzo" width="1080" height="2400" loading="lazy"><img src="img/scr_lei_dark_5b_occasioni_perse-540.webp" srcset="img/scr_lei_dark_5b_occasioni_perse-540.webp 540w, img/scr_lei_dark_5b_occasioni_perse.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Sei una Malmostosa? nel Malmostometro, con lo stesso verdetto e le occasioni perse, profilo ragazza" width="1080" height="2400" loading="lazy"></div></div></figure>
+          <div class="phone__ctrl"><button type="button" class="phone__dot" aria-label="Schermata 1 di 2" aria-current="true"></button><button type="button" class="phone__dot" aria-label="Schermata 2 di 2" aria-current="false"></button><button type="button" class="phone__pause" aria-pressed="false" aria-label="Ferma le schermate"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3v10M11 3v10"/><path class="i-play" d="M5 3l8 5-8 5z"/></svg></button></div>
+        </div>
       </div>
     </div>
   </section>
@@ -379,9 +416,11 @@
           <li><span class="rows__name">Cancella tutti i dati</span><span class="rows__value">un tasto</span></li>
         </ul>
       </div>
-      <div class="pair span-6 start-7">
-        <figure class="device"><img src="img/dark_0_onboarding_tel-600.webp" srcset="img/dark_0_onboarding_tel-600.webp 600w, img/dark_0_onboarding_tel.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Il primo avvio dell'app, che spiega che le chat restano sul telefono" width="1169" height="2476" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
-        <figure class="device"><img src="img/dark_5_impostazioni_tel-600.webp" srcset="img/dark_5_impostazioni_tel-600.webp 600w, img/dark_5_impostazioni_tel.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Le impostazioni dell'app con il profilo, il tema, le notifiche e i dati" width="1169" height="2476" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
+      <div class="span-6 start-7 phone-col">
+        <div class="phone-wrap" data-phone>
+          <figure class="phone" role="group" aria-roledescription="schermate" aria-label="Il primo avvio e le impostazioni"><div class="phone__screen"><div class="phone__track"><img src="img/scr_dark_0_onboarding-540.webp" srcset="img/scr_dark_0_onboarding-540.webp 540w, img/scr_dark_0_onboarding.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Il primo avvio dell'app, che spiega che le chat restano sul telefono" width="1080" height="2400" loading="lazy"><img src="img/scr_dark_5_impostazioni-540.webp" srcset="img/scr_dark_5_impostazioni-540.webp 540w, img/scr_dark_5_impostazioni.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Le impostazioni dell'app con il profilo, il tema, le notifiche e i dati" width="1080" height="2400" loading="lazy"></div></div></figure>
+          <div class="phone__ctrl"><button type="button" class="phone__dot" aria-label="Schermata 1 di 2" aria-current="true"></button><button type="button" class="phone__dot" aria-label="Schermata 2 di 2" aria-current="false"></button><button type="button" class="phone__pause" aria-pressed="false" aria-label="Ferma le schermate"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3v10M11 3v10"/><path class="i-play" d="M5 3l8 5-8 5z"/></svg></button></div>
+        </div>
       </div>
     </div>
   </section>
@@ -432,9 +471,11 @@
         <div class="faq__item"><h3>Va bene anche per le ragazze?</h3><p>Sì: al primo avvio scegli chi sei e con chi parli.</p></div>
       </div>
       </div>
-      <div class="pair span-6 start-7">
-        <figure class="device"><img src="img/lei_dark_cobalto_3_analytics_tel-600.webp" srcset="img/lei_dark_cobalto_3_analytics_tel-600.webp 600w, img/lei_dark_cobalto_3_analytics_tel.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Analytics nel profilo ragazza, con il colore cobalto" width="1169" height="2476" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
-        <figure class="device"><img src="img/lei_light_rosso_1_rispondi_tel-600.webp" srcset="img/lei_light_rosso_1_rispondi_tel-600.webp 600w, img/lei_light_rosso_1_rispondi_tel.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Rispondi nel profilo ragazza, con il tema chiaro e il colore rosso" width="1169" height="2476" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
+      <div class="span-6 start-7 phone-col">
+        <div class="phone-wrap" data-phone>
+          <figure class="phone" role="group" aria-roledescription="schermate" aria-label="L'app nel profilo ragazza"><div class="phone__screen"><div class="phone__track"><img src="img/scr_lei_dark_cobalto_3_analytics-540.webp" srcset="img/scr_lei_dark_cobalto_3_analytics-540.webp 540w, img/scr_lei_dark_cobalto_3_analytics.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Analytics nel profilo ragazza, con il colore cobalto" width="1080" height="2400" loading="lazy"><img src="img/scr_lei_light_rosso_1_rispondi-540.webp" srcset="img/scr_lei_light_rosso_1_rispondi-540.webp 540w, img/scr_lei_light_rosso_1_rispondi.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Rispondi nel profilo ragazza, con il tema chiaro e il colore rosso" width="1080" height="2400" loading="lazy"></div></div></figure>
+          <div class="phone__ctrl"><button type="button" class="phone__dot" aria-label="Schermata 1 di 2" aria-current="true"></button><button type="button" class="phone__dot" aria-label="Schermata 2 di 2" aria-current="false"></button><button type="button" class="phone__pause" aria-pressed="false" aria-label="Ferma le schermate"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3v10M11 3v10"/><path class="i-play" d="M5 3l8 5-8 5z"/></svg></button></div>
+        </div>
       </div>
     </div>
   </section>
@@ -494,6 +535,26 @@
       img.alt = `${name}, ${b.textContent.toLowerCase()}: davanti e dietro`;
       card.querySelectorAll('[data-tee]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
     }));
+  });
+</script>
+<script>
+  // each phone slides through its screens every 3.2 s; hover, focus, the pause button or a hidden tab stop it
+  document.querySelectorAll('[data-phone]').forEach(box => {
+    const track = box.querySelector('.phone__track'), n = track.children.length;
+    const dots = [...box.querySelectorAll('.phone__dot')], btn = box.querySelector('.phone__pause');
+    let i = 0, timer = null, held = false;
+    const stopped = () => btn.getAttribute('aria-pressed') === 'true';
+    const show = k => { i = (k + n) % n; track.style.transform = `translateX(${-100 * i}%)`; dots.forEach((d, j) => d.setAttribute('aria-current', j === i ? 'true' : 'false')); };
+    const run = () => { clearInterval(timer); timer = null; if (!stopped() && !held && !document.hidden) timer = setInterval(() => show(i + 1), 3200); };
+    const setStopped = v => { btn.setAttribute('aria-pressed', String(v)); btn.setAttribute('aria-label', v ? 'Fai scorrere le schermate' : 'Ferma le schermate'); run(); };
+    dots.forEach((d, j) => d.addEventListener('click', () => { show(j); run(); }));
+    btn.addEventListener('click', () => setStopped(!stopped()));
+    box.addEventListener('pointerenter', () => { held = true; run(); });
+    box.addEventListener('pointerleave', () => { held = false; run(); });
+    box.addEventListener('focusin', () => { held = true; run(); });
+    box.addEventListener('focusout', () => { held = false; run(); });
+    document.addEventListener('visibilitychange', run);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) setStopped(true); else run();
   });
 </script>
 <script type="module" src="assets/system.js"></script>
