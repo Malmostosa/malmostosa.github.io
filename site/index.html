@@ -414,8 +414,7 @@
       </div>
       <div class="span-6 start-7 phone-col">
         <div class="phone-wrap" data-phone>
-          <figure class="phone" role="group" aria-roledescription="schermate" aria-label="L'app nel profilo ragazza"><div class="phone__screen"><div class="phone__track"><img src="img/scr_lei_dark_cobalto_3_analytics-540.webp" srcset="img/scr_lei_dark_cobalto_3_analytics-540.webp 540w, img/scr_lei_dark_cobalto_3_analytics.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Analytics nel profilo ragazza, con il colore cobalto" width="1080" height="2400" loading="lazy"><img src="img/scr_lei_light_rosso_1_rispondi-540.webp" srcset="img/scr_lei_light_rosso_1_rispondi-540.webp 540w, img/scr_lei_light_rosso_1_rispondi.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Rispondi nel profilo ragazza, con il tema chiaro e il colore rosso" width="1080" height="2400" loading="lazy"></div></div></figure>
-          <div class="phone__ctrl"><button type="button" class="phone__dot" aria-label="Schermata 1 di 2" aria-current="true"></button><button type="button" class="phone__dot" aria-label="Schermata 2 di 2" aria-current="false"></button><button type="button" class="phone__pause" aria-pressed="false" aria-label="Ferma le schermate"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3v10M11 3v10"/><path class="i-play" d="M5 3l8 5-8 5z"/></svg></button></div>
+          <figure class="phone" role="group" aria-roledescription="schermate" aria-label="Analytics nel profilo ragazza"><div class="phone__screen"><div class="phone__track"><img src="img/scr_lei_dark_cobalto_3_analytics-540.webp" srcset="img/scr_lei_dark_cobalto_3_analytics-540.webp 540w, img/scr_lei_dark_cobalto_3_analytics.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Analytics nel profilo ragazza, con il colore cobalto" width="1080" height="2400" loading="lazy"></div></div></figure>
         </div>
       </div>
     </div>
@@ -482,6 +481,7 @@
   // each phone slides through its screens every 3.2 s; hover, focus, the pause button or a hidden tab stop it
   document.querySelectorAll('[data-phone]').forEach(box => {
     const track = box.querySelector('.phone__track'), n = track.children.length;
+    if (n < 2) return;
     const dots = [...box.querySelectorAll('.phone__dot')], btn = box.querySelector('.phone__pause');
     let i = 0, timer = null, held = false;
     const stopped = () => btn.getAttribute('aria-pressed') === 'true';
