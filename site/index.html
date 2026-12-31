@@ -55,7 +55,8 @@
   .brandname { font-family: "Malm Paint", var(--font-display); color: var(--p-accent); letter-spacing: 0; font-weight: 400; }
   .close__word.brandname { letter-spacing: 0; font-size: min(12.6vw, 186px); line-height: 1; }
   /* phone screens of the app, as captured */
-  .device { margin: 0; border-radius: 28px; overflow: hidden; border: 1px solid color-mix(in oklab, var(--p-ink) 14%, transparent); background: var(--p-bg); }
+  /* the phone is drawn in the picture itself (body, bezel, camera), so the figure adds no frame */
+  .device { margin: 0; }
   .device > img { display: block; width: 100%; height: auto; }
   .mascot { margin: 0; }
   .merch__art { margin: 0 0 20px; border-radius: 14px; overflow: hidden; }
@@ -119,14 +120,18 @@
   #perche .mascot { display: flex; justify-content: center; }
   #perche .mascot img { display: block; height: min(620px, 64svh); width: auto; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); align-items: start; }
-  .pair .device { aspect-ratio: 1 / 2; }
-  .pair .device > img { height: 100%; object-fit: cover; object-position: top; }
+  /* from 1280px up a section starts at its screens and grows past them, never over the next one
+     (system.css only lets it grow below 1280px; a short laptop screen laid text over the next section) */
+  @media (min-width: 1280px) {
+    main > :is(section, .section):not(.hero, .section--hero, [data-moment]), footer.closing { height: auto; min-height: calc(var(--h, 1) * 100vh); min-height: calc(var(--h, 1) * 100svh); display: flex; flex-direction: column; }
+    main > :is(section, .section):not(.hero, .section--hero, [data-moment]) > :is(.wrap, .container), footer.closing > .wrap { flex: 1 0 auto; height: auto; min-height: 0; }
+    main > .hero { height: auto; min-height: 100vh; min-height: 100svh; }
+  }
+  /* phone screens whole, never cut at the foot */
   #perche .mascots { display: grid; gap: var(--s-5); }
   @media (max-width: 639px) {
     .pair { gap: 12px; }
-    .pair .device { aspect-ratio: auto; border-radius: 18px; }
-    .pair .device > img { height: auto; }
-    main > section#app[data-moment]:not(.is-live) .mo-pc__visual > img { aspect-ratio: 16 / 10; max-height: 30svh; }
+    main > section#app[data-moment]:not(.is-live) .mo-pc__visual > img { aspect-ratio: 4 / 3; max-height: none; object-fit: contain; }
     /* the chapters stack on a phone: their four steps fill two whole screens, so the next section starts on a screen line */
     main > section#app[data-moment]:not(.is-live) { min-height: calc(2 * 100lvh); }
   }
@@ -150,17 +155,17 @@
         <div class="nav__menu">
           <div class="wrap grid">
             <a class="menu-card span-4" href="#app">
-              <div class="panel"><img class="frame__img" src="img/nav_ch_dark_5_ragazze.webp" width="860" height="645" alt="La scheda Malmostometro con le chat divise in malmostose, preciose e misteriose" loading="lazy"></div>
+              <div class="panel"><img class="frame__img" src="img/nav_ch_dark_5_ragazze_tel.webp" width="860" height="645" alt="Due schermate del Malmostometro: le chat divise in malmostose, preciose e misteriose, poi Sei un Malamente? e Occasioni perse" loading="lazy"></div>
               <span class="t-card">Malmostometro</span>
               <span class="t-small muted">Il voto di ogni chat, con i motivi</span>
             </a>
             <a class="menu-card span-4" href="#app">
-              <div class="panel"><img class="frame__img" src="img/nav_ch_dark_8b_da_ricontattare.webp" width="860" height="645" alt="Falla innamorarla con la fase zero, da ricontattare, aperta" loading="lazy"></div>
+              <div class="panel"><img class="frame__img" src="img/nav_ch_dark_8b_da_ricontattare_tel.webp" width="860" height="645" alt="Due schermate di Falla innamorarla: le chat da ricontattare e le fasi delle storie andate bene" loading="lazy"></div>
               <span class="t-card">Falla innamorarla</span>
               <span class="t-small muted">Chi ricontattare e cosa ha funzionato</span>
             </a>
             <a class="menu-card span-4" href="#specchio">
-              <div class="panel"><img class="frame__img" src="img/nav_dark_3d_malamente.webp" width="860" height="645" alt="La sezione Sei un Malamente con il verdetto sul tuo lato delle chat" loading="lazy"></div>
+              <div class="panel"><img class="frame__img" src="img/nav_dark_3d_malamente_tel.webp" width="860" height="645" alt="Sei un Malamente? e Sei una Malmostosa? nel Malmostometro, profilo ragazzo e profilo ragazza" loading="lazy"></div>
               <span class="t-card">Sei un Malamente?</span>
               <span class="t-small muted">Lo stesso metro, usato su di te</span>
             </a>
@@ -170,6 +175,7 @@
       <div class="nav__item"><a class="nav__link" href="#prova">Provalo</a></div>
       <div class="nav__item"><a class="nav__link" href="#specchio">Specchio</a></div>
       <div class="nav__item"><a class="nav__link" href="#privacy">Privacy</a></div>
+      <div class="nav__item"><a class="nav__link" href="analisi-dati.html">Analisi dati</a></div>
       <div class="nav__item"><a class="nav__link" href="#merch">Merch</a></div>
       <div class="nav__item"><a class="nav__link" href="#domande">Domande</a></div>
     </nav>
@@ -196,7 +202,7 @@
         </div>
       </div>
       <div class="hero__stage">
-        <img class="is-cutout" src="img/hero.webp" srcset="img/hero-1100.webp 1100w, img/hero.webp 2340w" sizes="(max-width: 639px) 342px, 1104px" alt="Quattro schermate dell'app: Rispondi, Malmostometro, Falla innamorarla e Analytics, con i dati di esempio" width="2340" height="1200" fetchpriority="high" data-source="client" data-subject="the app's own screens">
+        <img class="is-cutout" src="img/hero_tel.webp" srcset="img/hero_tel-1100.webp 1100w, img/hero_tel.webp 2340w" sizes="(max-width: 639px) 342px, 1104px" alt="Quattro schermate dell'app: Rispondi, Malmostometro, Falla innamorarla e Analytics, con i dati di esempio" width="2340" height="1200" fetchpriority="high" data-source="client" data-subject="the app's own screens">
       </div>
     </div></div>
   </section>
@@ -230,22 +236,22 @@
           <li class="mo-pc__step">
             <h3>Prepara la risposta giusta</h3>
             <p>Incolli il messaggio o alleghi lo screenshot: l'app prepara per Gemini un testo senza nomi, e lo mandi solo se vuoi.</p>
-            <figure class="mo-pc__visual"><img src="img/ch_dark_2_risposte-640.webp" srcset="img/ch_dark_2_risposte-640.webp 640w, img/ch_dark_2_risposte.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="La scheda Rispondi con la chat scelta e il riquadro Ti ha scritto" width="1080" height="810" loading="lazy"></figure>
+            <figure class="mo-pc__visual"><img src="img/ch_dark_2_risposte_tel-640.webp" srcset="img/ch_dark_2_risposte_tel-640.webp 640w, img/ch_dark_2_risposte_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Due schermate di Rispondi: la chat scelta con il riquadro Ti ha scritto, poi le risposte pronte" width="1080" height="810" loading="lazy"></figure>
           </li>
           <li class="mo-pc__step">
             <h3>Dà un voto a ogni chat</h3>
             <p>Malmostosa, preciosa o misteriosa, con i motivi: quanto ti scrive, dopo quanto, chi riapre la conversazione.</p>
-            <figure class="mo-pc__visual"><img src="img/ch_dark_5_ragazze-640.webp" srcset="img/ch_dark_5_ragazze-640.webp 640w, img/ch_dark_5_ragazze.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Il Malmostometro con le chat divise per verdetto" width="1080" height="810" loading="lazy"></figure>
+            <figure class="mo-pc__visual"><img src="img/ch_dark_5_ragazze_tel-640.webp" srcset="img/ch_dark_5_ragazze_tel-640.webp 640w, img/ch_dark_5_ragazze_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Due schermate del Malmostometro: le chat divise per verdetto, poi Sei un Malamente? e Occasioni perse" width="1080" height="810" loading="lazy"></figure>
           </li>
           <li class="mo-pc__step">
             <h3>Trova chi ricontattare</h3>
             <p>Le chat ferme da una a quattro settimane, poi le fasi delle storie andate bene, con le tue frasi che hanno funzionato.</p>
-            <figure class="mo-pc__visual"><img src="img/ch_dark_8b_da_ricontattare-640.webp" srcset="img/ch_dark_8b_da_ricontattare-640.webp 640w, img/ch_dark_8b_da_ricontattare.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Falla innamorarla con la fase zero aperta e una chat da ricontattare" width="1080" height="810" loading="lazy"></figure>
+            <figure class="mo-pc__visual"><img src="img/ch_dark_8b_da_ricontattare_tel-640.webp" srcset="img/ch_dark_8b_da_ricontattare_tel-640.webp 640w, img/ch_dark_8b_da_ricontattare_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Due schermate di Falla innamorarla: le chat da ricontattare e le fasi delle storie andate bene" width="1080" height="810" loading="lazy"></figure>
           </li>
           <li class="mo-pc__step">
             <h3>Conta tutto il resto</h3>
             <p>Messaggi al mese, orari, tempi di risposta e red flag, come "bro" o "ti vedo come un'amica".</p>
-            <figure class="mo-pc__visual"><img src="img/ch_dark_3_analytics-640.webp" srcset="img/ch_dark_3_analytics-640.webp 640w, img/ch_dark_3_analytics.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="La scheda Analytics con i messaggi, i tempi di risposta e il grafico mensile" width="1080" height="810" loading="lazy"></figure>
+            <figure class="mo-pc__visual"><img src="img/ch_dark_3_analytics_tel-640.webp" srcset="img/ch_dark_3_analytics_tel-640.webp 640w, img/ch_dark_3_analytics_tel.webp 1080w" sizes="(max-width: 639px) 342px, 628px" alt="Due schermate di Analytics: i numeri delle tue chat, poi gli orari in cui ti rispondono prima e il percorso fino all'appuntamento" width="1080" height="810" loading="lazy"></figure>
           </li>
         </ol>
         <p class="app-readme"><a class="link" href="https://github.com/malmostosa/malmostosa.github.io#cosa-fa">Leggi le schede nel README</a></p>
@@ -353,8 +359,8 @@
         </div>
       </div>
       <div class="pair span-6 start-7">
-        <figure class="device"><img src="img/dark_3d_malamente-600.webp" srcset="img/dark_3d_malamente-600.webp 600w, img/dark_3d_malamente.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Sei un Malamente: il verdetto sul tuo lato delle chat, profilo ragazzo" width="1080" height="2400" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
-        <figure class="device"><img src="img/lei_dark_3d_malamente-600.webp" srcset="img/lei_dark_3d_malamente-600.webp 600w, img/lei_dark_3d_malamente.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Sei una Malmostosa: lo stesso verdetto, profilo ragazza" width="1080" height="2400" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
+        <figure class="device"><img src="img/dark_3d_malamente_tel-600.webp" srcset="img/dark_3d_malamente_tel-600.webp 600w, img/dark_3d_malamente_tel.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Sei un Malamente? nel Malmostometro, con il verdetto sul tuo lato delle chat e le occasioni perse, profilo ragazzo" width="1169" height="2476" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
+        <figure class="device"><img src="img/lei_dark_3d_malamente_tel-600.webp" srcset="img/lei_dark_3d_malamente_tel-600.webp 600w, img/lei_dark_3d_malamente_tel.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Sei una Malmostosa? nel Malmostometro, con lo stesso verdetto e le occasioni perse, profilo ragazza" width="1169" height="2476" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
       </div>
     </div>
   </section>
@@ -374,13 +380,13 @@
         </ul>
       </div>
       <div class="pair span-6 start-7">
-        <figure class="device"><img src="img/dark_0_onboarding-600.webp" srcset="img/dark_0_onboarding-600.webp 600w, img/dark_0_onboarding.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Il primo avvio dell'app, che spiega che le chat restano sul telefono" width="1080" height="2400" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
-        <figure class="device"><img src="img/dark_5_impostazioni-600.webp" srcset="img/dark_5_impostazioni-600.webp 600w, img/dark_5_impostazioni.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Le impostazioni dell'app con il profilo, il tema, le notifiche e i dati" width="1080" height="2400" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
+        <figure class="device"><img src="img/dark_0_onboarding_tel-600.webp" srcset="img/dark_0_onboarding_tel-600.webp 600w, img/dark_0_onboarding_tel.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Il primo avvio dell'app, che spiega che le chat restano sul telefono" width="1169" height="2476" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
+        <figure class="device"><img src="img/dark_5_impostazioni_tel-600.webp" srcset="img/dark_5_impostazioni_tel-600.webp 600w, img/dark_5_impostazioni_tel.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Le impostazioni dell'app con il profilo, il tema, le notifiche e i dati" width="1169" height="2476" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
       </div>
     </div>
   </section>
 
-  <section class="section" id="merch" aria-labelledby="merch-h">
+  <section class="section" id="merch" style="--h: 2" aria-labelledby="merch-h">
     <div class="wrap">
       <div class="section-head">
         <h2 id="merch-h">Il merch di Malmostosa. <span class="muted">Il verdetto, da indossare.</span></h2>
@@ -398,8 +404,19 @@
           <p>La tigre ricamata sulla schiena e la malmostosa sul petto, perché il voto te l'ha dato lei. Per chi risponde «ok» e sparisce per tre giorni.</p>
           <div class="seg seg--tee" role="radiogroup" aria-label="Colore"><button type="button" role="radio" aria-checked="true" data-tee="rosa">Rosa</button><button type="button" role="radio" aria-checked="false" data-tee="nera">Nera</button><button type="button" role="radio" aria-checked="false" data-tee="bianca">Bianca</button></div>
         </article>
+        <article class="card merch span-6">
+          <figure class="merch__art"><img src="img/merch_boxer_nero-800.webp" srcset="img/merch_boxer_nero-800.webp 800w, img/merch_boxer_nero-1200.webp 1200w" sizes="(max-width: 639px) 342px, 600px" alt="Boxer Sei Malmostosa, nero e fucsia, con l'elastico nero e la scritta fucsia" width="1200" height="900" loading="lazy" data-source="client" data-subject="the brand's merch"></figure>
+          <h3>Boxer Sei Malmostosa</h3>
+          <p>Elastico nero con «sei Malmostosa» in fucsia, sul boxer nero o fucsia. Per chi visualizza alle tre di notte e risponde a pranzo.</p>
+        </article>
+        <article class="card merch span-6" data-merch="perizoma">
+          <figure class="merch__art"><img src="img/merch_perizoma_nero-800.webp" srcset="img/merch_perizoma_nero-800.webp 800w, img/merch_perizoma_nero-1200.webp 1200w" sizes="(max-width: 639px) 342px, 600px" alt="Perizoma Malmostosa, nero: davanti e dietro" width="1200" height="900" loading="lazy" data-source="client" data-subject="the brand's merch"></figure>
+          <h3>Perizoma Malmostosa</h3>
+          <p>La scritta Malmostosa davanti e la mascotte imbronciata dietro: ricamo fucsia sul nero e sul bianco, stampa nera sul fucsia e sul rosa. Il broncio si porta anche dove non si vede.</p>
+          <div class="seg seg--tee" role="radiogroup" aria-label="Colore"><button type="button" role="radio" aria-checked="true" data-tee="nero">Nero</button><button type="button" role="radio" aria-checked="false" data-tee="bianco">Bianco</button><button type="button" role="radio" aria-checked="false" data-tee="fucsia">Fucsia</button><button type="button" role="radio" aria-checked="false" data-tee="rosa">Rosa</button></div>
+        </article>
       </div>
-      <p class="merch__note t-small muted">Il merch non esiste ancora: stiamo raccogliendo conferme per farlo.</p>
+      <p class="merch__note t-small muted measure">Il merch non esiste ancora: le immagini mostrano come lo vorremmo fare. Prima di produrre qualcosa vogliamo capire quante persone lo vogliono davvero, e quali modelli e colori. Per ora non ci sono prezzi né taglie, e non c'è niente da comprare o da pagare. Quando le conferme bastano per una prima produzione, apriamo le prenotazioni e lo annunciamo qui. Il modo per dirci cosa vorresti, senza lasciare la tua email, arriva a breve su questa pagina.</p>
     </div>
   </section>
 
@@ -416,8 +433,8 @@
       </div>
       </div>
       <div class="pair span-6 start-7">
-        <figure class="device"><img src="img/lei_dark_cobalto_3_analytics-600.webp" srcset="img/lei_dark_cobalto_3_analytics-600.webp 600w, img/lei_dark_cobalto_3_analytics.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Analytics nel profilo ragazza, con il colore cobalto" width="1080" height="2400" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
-        <figure class="device"><img src="img/lei_light_rosso_1_rispondi-600.webp" srcset="img/lei_light_rosso_1_rispondi-600.webp 600w, img/lei_light_rosso_1_rispondi.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Rispondi nel profilo ragazza, con il tema chiaro e il colore rosso" width="1080" height="2400" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
+        <figure class="device"><img src="img/lei_dark_cobalto_3_analytics_tel-600.webp" srcset="img/lei_dark_cobalto_3_analytics_tel-600.webp 600w, img/lei_dark_cobalto_3_analytics_tel.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Analytics nel profilo ragazza, con il colore cobalto" width="1169" height="2476" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
+        <figure class="device"><img src="img/lei_light_rosso_1_rispondi_tel-600.webp" srcset="img/lei_light_rosso_1_rispondi_tel-600.webp 600w, img/lei_light_rosso_1_rispondi_tel.webp 1080w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 45vw, 302px" alt="Rispondi nel profilo ragazza, con il tema chiaro e il colore rosso" width="1169" height="2476" loading="lazy" data-source="client" data-subject="the app's own screen"></figure>
       </div>
     </div>
   </section>
@@ -438,7 +455,7 @@
           <a class="nav__logo" href="#top"><img class="logo" src="img/logo.png" width="515" height="118" alt="Malmostosa"></a>
           <p class="footer__lede">App open source, per Android e iPhone, che legge le tue chat di Instagram sul telefono.</p>
         </div>
-        <div class="span-2 start-7 footer__col"><h3>App</h3><ul><li><a href="#app">Le schede</a></li><li><a href="#specchio">Lo specchio</a></li><li><a href="#privacy">Privacy</a></li></ul></div>
+        <div class="span-2 start-7 footer__col"><h3>App</h3><ul><li><a href="#app">Le schede</a></li><li><a href="#specchio">Lo specchio</a></li><li><a href="#privacy">Privacy</a></li><li><a href="analisi-dati.html">Analisi dati</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Progetto</h3><ul><li><a href="https://github.com/malmostosa/malmostosa.github.io">Codice su GitHub</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/blob/main/LICENSE">Licenza</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/blob/main/MARCHIO.md">Marchio</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Aiuto</h3><ul><li><a href="#domande">Domande</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/issues">Segnala un problema</a></li></ul></div>
       </div>

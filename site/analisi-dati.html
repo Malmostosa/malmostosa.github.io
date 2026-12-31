@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="it" data-type="software" data-radius="round" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Analisi dati: come Malmostosa calcola le metriche</title>
+<meta name="description" content="Come Malmostosa legge l'export di Instagram e calcola ogni numero: tasso di risposta, Malmostometro, mentirose. Con le soglie, i pesi e i limiti di ogni metrica.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Analisi dati: come Malmostosa calcola le metriche">
+<meta property="og:description" content="Ogni regola dietro i numeri dell'app, cosa ci puoi leggere e dove sbaglia.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#090909">
+<!-- <link rel="canonical" href="https://malmostosa.github.io/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Figtree:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #090909; --p-surface: #121112; --p-ink: #f3eef0; --p-muted: #a79da2;
+  --p-accent: #ec1c76; --p-accent-ink: #090909; --p-action: #ec1c76; --p-action-ink: #090909;
+  --p-inv-bg: #f3eef0; --p-inv-surface: #e0dbdd; --p-inv-ink: #090909; --p-inv-muted: #565455;
+  --p-inv-accent: #ec1c76; --p-inv-accent-ink: #090909; --p-inv-action: #ec1c76; --p-inv-action-ink: #090909;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-text: "Figtree", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+  --display-stretch: 96%;
+}
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<style>
+  /* the client's own logo face: the spray-paint lettering of the Malmostosa garments */
+  @font-face { font-family: "Malm Paint"; src: url("img/rubik-wet-paint-400-latin.woff2") format("woff2"); font-display: swap; }
+  /* the app's own logo: "sei" and the heart over the rhinestone lettering, as the app draws it */
+  .nav__logo .logo { display: block; height: 34px; width: auto; }
+  @media (max-width: 639px) { .nav__logo .logo { height: 24px; } }
+  .closing__links .nav__logo .logo { height: 44px; }
+  .brandname { font-family: "Malm Paint", var(--font-display); color: var(--p-accent); letter-spacing: 0; font-weight: 400; }
+  .close__word.brandname { letter-spacing: 0; font-size: min(12.6vw, 186px); line-height: 1; }
+  /* phone screens of the app, as captured */
+  /* the phone is drawn in the picture itself (body, bezel, camera), so the figure adds no frame */
+  .device { margin: 0; }
+  .device > img { display: block; width: 100%; height: auto; }
+  .mascot { margin: 0; }
+  .merch__art { margin: 0 0 20px; border-radius: 14px; overflow: hidden; }
+  .merch__art img { display: block; width: 100%; height: auto; }
+  .seg--tee { display: inline-flex; width: fit-content; align-self: start; gap: 4px; padding: 4px; margin-top: 16px; border-radius: 12px; background: color-mix(in oklab, var(--ink) 6%, transparent); }
+  .merch__note { margin-top: 24px; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5, 24px); margin-block: var(--s-5, 24px); }
+  .facts .t-stat { color: var(--accent); margin: 0 0 4px; }
+  /* the malmostosa herself, traced from the embroidered patch: pink line, knocked out of the ground */
+  /* the live demo: the app's own pieces, drawn as the app draws them */
+  #prova[data-pf="m"] [data-f-only], #prova[data-pf="f"] [data-m-only] { display: none; }
+  #prova .seg { display: inline-flex; flex-direction: row; flex-wrap: nowrap; white-space: nowrap; align-self: end; gap: 4px; padding: 4px; border-radius: 12px; background: var(--g-alt, #1b181a); }
+  .seg button { font: 500 15px/1 var(--font-text); color: var(--muted); background: none; border: 0; border-radius: 9px; padding: 0 16px; min-height: 44px; cursor: pointer; }
+  .seg button[aria-checked="true"] { background: var(--p-accent); color: var(--p-accent-ink); }
+  .seg--small { margin-bottom: var(--s-4); }
+  #prova { --live-pink: #ff3d8f; }
+  .live h3 { margin-bottom: var(--s-4); font-family: var(--font-display); font-weight: var(--display-weight); }
+  .mm { display: flex; gap: var(--s-4); align-items: flex-end; width: 100%; text-align: left; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit; }
+  .mm__face { width: 88px; height: auto; flex: none; }
+  .mm__body { display: grid; gap: 4px; flex: 1; }
+  .mm__head { display: flex; align-items: baseline; gap: 10px; }
+  .mm__n { font: 400 44px/1 "Malm Paint", var(--font-display); color: var(--live-pink); }
+  .mm__label { font: 400 30px/1 var(--font-display); flex: 1; }
+  .mm__open { font-size: 13px; color: var(--muted); }
+  .mm__note { color: var(--muted); }
+  .mm__sum { color: var(--live-pink); font-size: 14px; }
+  .mm--next { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid color-mix(in oklab, var(--p-ink) 12%, transparent); }
+  .mm__row { display: flex; gap: var(--s-3); align-items: center; padding-top: var(--s-4); }
+  .mm__row > span:nth-child(2) { flex: 1; }
+  .av { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--p-accent); display: grid; place-items: center; color: var(--live-pink); font-weight: 500; flex: none; }
+  .pills { display: flex; gap: 4px; }
+  .pill { font: 500 13px/1 var(--font-text); font-style: normal; padding: 6px 10px; border-radius: 99px; background: var(--g-alt, #1b181a); color: var(--muted); }
+  .pill--on { background: color-mix(in oklab, var(--p-accent) 22%, transparent); color: var(--live-pink); }
+  .fn { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+  .fn li { display: grid; grid-template-columns: 1fr auto; row-gap: 6px; }
+  .fn b { font-weight: 500; } .fn em { font-style: normal; color: var(--live-pink); font-size: 13px; margin-left: 6px; }
+  .fn i { grid-column: 1 / -1; justify-self: center; height: 14px; border-radius: 4px; width: calc(var(--w) * 100%); background: color-mix(in oklab, var(--p-accent) 70%, var(--p-bg)); transition: width .6s ease; }
+  .fn .fn__last i { background: var(--p-accent); }
+  .lv__row { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--s-3); }
+  .lv__pill { background: var(--p-accent); color: var(--p-accent-ink); font-weight: 500; padding: 6px 14px; border-radius: 99px; }
+  .lv__pct { color: var(--live-pink); }
+  .lv__bar { height: 12px; border-radius: 6px; background: var(--g-alt, #1b181a); margin-bottom: var(--s-3); overflow: hidden; }
+  .lv__bar i { display: block; height: 100%; width: 50%; border-radius: 6px; background: var(--p-accent); transition: width .6s ease; }
+  #prova[data-pf="f"] .lv__bar i { width: 67%; }
+  .lv__tip { color: var(--live-pink); margin-top: var(--s-3); }
+  .lv__face { display: flex; justify-content: center; margin-top: var(--s-4); }
+  .lv__face img { height: 230px; width: auto; }
+  @media (max-width: 1279px) and (min-width: 1024px) { .mm--next, #mm-list-2, #mm-list-3, .lv__face { display: none; } #prova .rc img { width: 190px; } .fn { gap: var(--s-2); } .fn i { height: 10px; } .mm__note { display: none; } }
+  @media (max-width: 1279px) { .lv__face img { height: 150px; } .rc img { width: 240px; } }
+  @media (max-width: 639px) { .lv__face, .mm--next, #mm-list-2, #mm-list-3 { display: none; } }
+  .rc { display: grid; justify-items: center; }
+  .rc img { grid-area: 1 / 1; width: min(100%, 300px); height: auto; border-radius: 16px; opacity: 0; transition: opacity .3s ease; }
+  #prova[data-pf="m"][data-bg="dark"] [data-rc="m-dark"], #prova[data-pf="m"][data-bg="light"] [data-rc="m-light"],
+  #prova[data-pf="f"][data-bg="dark"] [data-rc="f-dark"], #prova[data-pf="f"][data-bg="light"] [data-rc="f-light"] { opacity: 1; }
+  @media (max-width: 639px) {
+    .mm__label { font-size: 22px; } .mm__n { font-size: 36px; }
+    .rc img { width: 140px; } .live h3 { margin-bottom: var(--s-3); } .seg--small { margin-bottom: var(--s-3); } .mm__face { width: 56px; } #prova .seg button { padding: 0 10px; font-size: 14px; }
+    .fn { gap: var(--s-2); } .fn i { height: 10px; } .mm__note, .lv__next { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .fn i, .lv__bar i, .rc img { transition: none; } }
+  #perche .mascot { display: flex; justify-content: center; }
+  #perche .mascot img { display: block; height: min(620px, 64svh); width: auto; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); align-items: start; }
+  /* from 1280px up a section starts at its screens and grows past them, never over the next one
+     (system.css only lets it grow below 1280px; a short laptop screen laid text over the next section) */
+  @media (min-width: 1280px) {
+    main > :is(section, .section):not(.hero, .section--hero, [data-moment]), footer.closing { height: auto; min-height: calc(var(--h, 1) * 100vh); min-height: calc(var(--h, 1) * 100svh); display: flex; flex-direction: column; }
+    main > :is(section, .section):not(.hero, .section--hero, [data-moment]) > :is(.wrap, .container), footer.closing > .wrap { flex: 1 0 auto; height: auto; min-height: 0; }
+    main > .hero { height: auto; min-height: 100vh; min-height: 100svh; }
+  }
+  /* phone screens whole, never cut at the foot */
+  #perche .mascots { display: grid; gap: var(--s-5); }
+  @media (max-width: 639px) {
+    .pair { gap: 12px; }
+    main > section#app[data-moment]:not(.is-live) .mo-pc__visual > img { aspect-ratio: 4 / 3; max-height: none; object-fit: contain; }
+    /* the chapters stack on a phone: their four steps fill two whole screens, so the next section starts on a screen line */
+    main > section#app[data-moment]:not(.is-live) { min-height: calc(2 * 100lvh); }
+  }
+</style>
+<style>
+  .metrics { row-gap: var(--s-5); }
+  .metric h3 { margin: 0 0 var(--s-4); }
+  .metric dl { margin: 0; display: grid; gap: 6px; }
+  .metric dt { font: 500 13px/1.2 var(--font-mono); color: var(--accent); margin-top: var(--s-3); }
+  .metric dt:first-child { margin-top: 0; }
+  .metric dd { margin: 0; }
+  .files { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
+  .files code, .json, .weights code { font-family: var(--font-mono); font-size: 14px; }
+  .files code { display: block; color: var(--accent); margin-bottom: 4px; overflow-wrap: anywhere; }
+  .json { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+  .json b { font-weight: 400; color: var(--accent); }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-5) var(--s-6); }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: var(--s-3); }
+  .steps li::before { content: counter(s); font: 400 30px/1 "Malm Paint", var(--font-display); color: var(--p-accent); }
+  .steps h3 { margin: 0 0 6px; font-size: 19px; }
+  .steps p { margin: 0; }
+  .weights { margin-top: var(--s-5); }
+  .weights .rows__value { font-family: var(--font-mono); color: var(--accent); }
+  .limits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-5) var(--s-6); }
+  .limits h3 { margin: 0 0 6px; font-size: 19px; }
+  .limits p { margin: 0; }
+  @media (max-width: 1023px) { .limits { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 639px) { .steps, .limits { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<!-- type: software. The landing's own system (index.html): same palette, pairing, nav, footer.
+     A reading page: every rule the app's code applies, its meaning and its limit. -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Vai al contenuto</a>
+    <a class="nav__logo" href="index.html"><img class="logo" src="img/logo.png" width="515" height="118" alt="Malmostosa, torna alla home"></a>
+    <nav class="nav__links" aria-label="Principale">
+      <div class="nav__item"><a class="nav__link" href="#export">L'export</a></div>
+      <div class="nav__item"><a class="nav__link" href="#analytics">Analytics</a></div>
+      <div class="nav__item"><a class="nav__link" href="#malmostometro">Malmostometro</a></div>
+      <div class="nav__item"><a class="nav__link" href="#mentirose">Mentirose</a></div>
+      <div class="nav__item"><a class="nav__link" href="#limiti">Limiti</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="https://github.com/malmostosa/malmostosa.github.io/releases/latest">Scarica l'APK</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text hero__in">
+      <div class="hero__head">
+        <div>
+          <h1 id="hero-h">Analisi dati. <span class="muted">Come contiamo, e dove i numeri non bastano.</span></h1>
+          <p class="hero__lead">Ogni numero di Malmostosa viene da una regola scritta nel codice, la stessa per tutte le chat. Qui trovi le regole, le soglie, cosa ci puoi leggere e dove sbagliano. I conti si fanno sul telefono, o nel browser con la versione web: nessun server li vede. Nell'app le parole cambiano con il profilo che scegli; qui le trovi in tutte e due le forme.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#export">Leggi le regole<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="https://github.com/malmostosa/malmostosa.github.io/tree/main/webapp/src/core">Apri il codice</a>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="export" aria-labelledby="export-h">
+    <div class="wrap grid grid--top">
+      <div class="span-6 stack-5">
+        <div class="section-head">
+          <h2 id="export-h">Cosa c'è nell'export. <span class="muted">E cosa ne leggiamo.</span></h2>
+        </div>
+        <p class="measure">Instagram ti manda uno zip con decine di cartelle. Malmostosa apre solo questi file e salta tutto il resto:</p>
+        <ul class="files">
+          <li><code>messages/inbox/&lt;chat&gt;/message_1.json</code>Le chat, una cartella per conversazione. Le chat lunghe sono divise in più file.</li>
+          <li><code>followers_and_following/followers_1.json</code>Chi ti segue, con la data in cui ha iniziato.</li>
+          <li><code>followers_and_following/following.json</code>Chi segui tu, con la data.</li>
+          <li><code>story_interactions/story_likes.json</code>I tuoi like alle storie, le storie che hai visto, le tue risposte a sondaggi, quiz e domande.</li>
+          <li><code>likes/liked_posts.json</code>I post a cui hai messo like.</li>
+        </ul>
+        <p class="t-small muted measure">Va bene anche l'export in HTML, con una differenza: lì gli orari sono al minuto, non al millisecondo.</p>
+      </div>
+      <div class="span-6 start-7 stack-5">
+        <div class="card">
+          <h3>Un messaggio, come lo scrive Instagram</h3>
+<pre class="json">{
+  <b>"sender_name"</b>: "Alex",
+  <b>"timestamp_ms"</b>: 1717430400000,
+  <b>"content"</b>: "ahah sÃ¬ dai",
+  <b>"share"</b>: { <b>"link"</b>: "https://instagram.com/stories/…" },
+  <b>"reactions"</b>: [{ <b>"reaction"</b>: "â¤", <b>"actor"</b>: "Tu" }]
+}</pre>
+        </div>
+        <ul class="rows">
+          <li><span class="rows__name">Chi l'ha scritto</span><span class="rows__value">tu o l'altra persona</span></li>
+          <li><span class="rows__name">Quando</span><span class="rows__value">al millisecondo</span></li>
+          <li><span class="rows__name">Il testo</span><span class="rows__value">con gli accenti riparati</span></li>
+          <li><span class="rows__name">Che cos'è</span><span class="rows__value">storia, post, foto, vocale</span></li>
+          <li><span class="rows__name">Le reazioni</span><span class="rows__value">chi e con quale emoji</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ordine" aria-labelledby="ordine-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="ordine-h">Prima di contare, mettiamo in ordine. <span class="muted">Otto passaggi, sempre gli stessi.</span></h2>
+      </div>
+      <ol class="steps">
+        <li><div><h3>Chi sei tu</h3><p>L'export non lo dice. Sei la persona che compare in tutte le chat.</p></div></li>
+        <li><div><h3>Solo chat a due</h3><p>I gruppi li contiamo, ma i loro messaggi non entrano in nessun numero.</p></div></li>
+        <li><div><h3>Gli accenti</h3><p>Instagram salva le lettere accentate in una codifica sbagliata: «sì» diventa «sÃ¬». Le rimettiamo a posto prima di leggere qualsiasi parola.</p></div></li>
+        <li><div><h3>I like non sono messaggi</h3><p>Il «ha messo mi piace a un messaggio» arriva come un messaggio. Lo togliamo dalla chat e ne teniamo solo l'ora.</p></div></li>
+        <li><div><h3>Conversazioni e turni</h3><p>Una conversazione finisce dopo 6 ore di silenzio. Un turno è una fila di messaggi della stessa persona: tre messaggi tuoi di seguito sono una domanda sola.</p></div></li>
+        <li><div><h3>Più export, una storia</h3><p>Un export nuovo si unisce ai vecchi. Lo stesso messaggio, con stesso istante, testo e tipo, resta uno. Così basta scaricare l'ultimo mese.</p></div></li>
+        <li><div><h3>Le liste dei follower</h3><p>Ogni import ne salva una fotografia. Una lista sotto il 70% della precedente è incompleta: non la usiamo per i confronti.</p></div></li>
+        <li><div><h3>La fine dell'export</h3><p>I conti «recenti» partono dall'ultimo messaggio dell'export, non da oggi. Un export di tre mesi fa si legge come il giorno in cui l'hai scaricato.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="analytics" style="--h: 2" aria-labelledby="analytics-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="analytics-h">Analytics. <span class="muted">Chi risponde, quando e quanto.</span></h2>
+      </div>
+      <div class="grid grid--top metrics">
+        <article class="card metric span-4">
+          <h3>Tasso di risposta</h3>
+          <dl>
+            <dt>Come</dt><dd>Per ogni tuo turno guardiamo se arriva una risposta entro 24 ore. I turni degli ultimi 14 giorni dell'export non contano: la risposta potrebbe ancora arrivare.</dd>
+            <dt>Cosa ti dice</dt><dd>Quante volte un tuo messaggio cade nel vuoto.</dd>
+            <dt>Il limite</dt><dd>Il visualizzato nell'export non c'è. «Non ha risposto» non vuol dire «ha letto e ignorato». E una risposta dopo 25 ore conta come mai arrivata.</dd>
+          </dl>
+        </article>
+        <article class="card metric span-4">
+          <h3>Tempi di risposta</h3>
+          <dl>
+            <dt>Come</dt><dd>Dentro una conversazione, il tempo tra l'ultimo messaggio di uno e il primo dell'altro, se sotto le 24 ore. Mostriamo la mediana, il valore che sta in mezzo, così una notte di silenzio non sposta tutto.</dd>
+            <dt>Cosa ti dice</dt><dd>Chi dei due aspetta l'altro, il tuo tempo accanto al suo.</dd>
+            <dt>Il limite</dt><dd>Non sa se uno dei due dormiva o era al lavoro. Conta solo quanto passa, non perché.</dd>
+          </dl>
+        </article>
+        <article class="card metric span-4">
+          <h3>Chi scrive per primo</h3>
+          <dl>
+            <dt>Come</dt><dd>Ogni messaggio che arriva dopo 6 ore di silenzio apre una conversazione nuova. Contiamo quante ne apri tu, in tutto e chat per chat.</dd>
+            <dt>Cosa ti dice</dt><dd>Chi cerca chi.</dd>
+            <dt>Il limite</dt><dd>Le 6 ore sono una soglia nostra. Una chat che va avanti piano, un messaggio ogni sera, sembra fatta di tante aperture.</dd>
+          </dl>
+        </article>
+        <article class="card metric span-4">
+          <h3>Quando ti rispondono prima</h3>
+          <dl>
+            <dt>Come</dt><dd>Quando riapri tu una chat, misuriamo quanto ci mette ad arrivare la prima risposta, per giorno della settimana e fascia di 4 ore del tuo messaggio. Una casella compare solo con almeno 15 risposte.</dd>
+            <dt>Cosa ti dice</dt><dd>Il momento della settimana in cui scrivere.</dd>
+            <dt>Il limite</dt><dd>Misura le tue abitudini quanto le sue: se scrivi sempre la sera, le altre caselle restano vuote.</dd>
+          </dl>
+        </article>
+        <article class="card metric span-4">
+          <h3>Messaggi al mese e quando scrivi</h3>
+          <dl>
+            <dt>Come</dt><dd>I messaggi mandati e ricevuti negli ultimi 24 mesi. I tuoi, divisi per giorno e ora.</dd>
+            <dt>Cosa ti dice</dt><dd>Quanto tempo passi in chat, e a che ora.</dd>
+            <dt>Il limite</dt><dd>Conta i messaggi, non le parole: dieci «ahah» valgono quanto dieci paragrafi.</dd>
+          </dl>
+        </article>
+        <article class="card metric span-4">
+          <h3>Lasciate in sospeso</h3>
+          <dl>
+            <dt>Come</dt><dd>Le chat in cui l'ultimo messaggio è tuo ed è di più di 14 giorni prima della fine dell'export.</dd>
+            <dt>Cosa ti dice</dt><dd>Dove hai scritto e non è tornato niente.</dd>
+            <dt>Il limite</dt><dd>A volte una conversazione finisce bene e l'ultima parola è tua.</dd>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="segnali" style="--h: 2" aria-labelledby="segnali-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="segnali-h">Segnali. <span class="muted">Chi ti cerca, e dove si ferma la chat.</span></h2>
+      </div>
+      <div class="grid grid--top metrics">
+        <article class="card metric span-6">
+          <h3>Dalla chat all'appuntamento</h3>
+          <dl>
+            <dt>Come</dt><dd>Sei passi: la chat c'è; l'altra persona ha risposto; almeno 20 messaggi; ti ha cercato di sua iniziativa, con un messaggio dopo 6 ore di silenzio; qualcuno ha proposto di vedersi («usciamo», «ci vediamo», «il tuo numero»); ha detto sì, cioè nei suoi primi tre messaggi entro un giorno c'è un sì e nessun «non posso», oppure la proposta era sua. Ogni percentuale è su quelle rimaste al passo prima.</dd>
+            <dt>Cosa ti dice</dt><dd>Dove si fermano le tue chat.</dd>
+            <dt>Il limite</dt><dd>Legge parole, non intenzioni. «Ci vediamo a lezione» sembra una proposta, e un appuntamento preso a voce non lo vede.</dd>
+          </dl>
+        </article>
+        <article class="card metric span-6">
+          <h3>Chi ti cerca</h3>
+          <dl>
+            <dt>Come</dt><dd>Risposte alle tue storie e reazioni ai tuoi messaggi negli ultimi 12 mesi. Un like dopo cui nessuno scrive per 6 ore chiude il discorso: lo contiamo a parte. La freccia confronta gli ultimi 3 mesi con i 3 prima: sale se sono almeno 3 e almeno una volta e mezza tanto.</dd>
+            <dt>Cosa ti dice</dt><dd>Chi si fa vivo senza che tu chieda.</dd>
+            <dt>Il limite</dt><dd>Fuori dalla chat l'export registra solo quello che fai tu. I suoi like alle tue storie e ai tuoi post non ci sono.</dd>
+          </dl>
+        </article>
+        <article class="card metric span-6">
+          <h3>Red flag</h3>
+          <dl>
+            <dt>Come</dt><dd>Solo nei messaggi dell'altra persona cerchiamo tre famiglie di frasi: ti chiama bro, fra o sorella; parla del suo ragazzo o della sua ragazza; ti tiene a distanza («solo amici», «non è il momento»).</dd>
+            <dt>Cosa ti dice</dt><dd>Quante volte, e l'ultima frase in cui è successo.</dd>
+            <dt>Il limite</dt><dd>Sono liste di parole italiane. Ironia, dialetto, inglese e citazioni sfuggono o fanno scattare un falso allarme.</dd>
+          </dl>
+        </article>
+        <article class="card metric span-6">
+          <h3>Chi conta</h3>
+          <dl>
+            <dt>Come</dt><dd>Al primo avvio scegli chi sei e con chi parli. Il genere di chi ti scrive lo stimiamo dalla grammatica: «sono stanca» o «sono stanco» nei suoi messaggi, «sei seria» o «ciao bello» nei tuoi. Basta un segnale; se sono di più, tre su quattro devono andare nello stesso verso. Senza segnali guardiamo il nome.</dd>
+            <dt>Cosa ti dice</dt><dd>Quali chat entrano nei conti: solo quelle con le persone che ti interessano.</dd>
+            <dt>Il limite</dt><dd>Sbaglia con i nomi stranieri, gli account dei negozi e le chat corte. Per questo ogni chat si accende e si spegne a mano.</dd>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="malmostometro" aria-labelledby="malmostometro-h">
+    <div class="wrap grid grid--top">
+      <div class="span-6 stack-4">
+        <div class="section-head">
+          <h2 id="malmostometro-h">Il Malmostometro. <span class="muted">Un voto relativo, non assoluto.</span></h2>
+        </div>
+        <p class="measure">Guardiamo gli ultimi 30 giorni di ogni chat. Se ci sono meno di 8 messaggi, gli ultimi 4 anni. Sotto gli 8 messaggi la chat resta misteriosa: troppo poco per dire.</p>
+        <p class="measure">Per ogni chat calcoliamo gli otto segnali qui accanto. I conteggi li prendiamo in scala logaritmica, così 500 messaggi non valgono cinquanta volte 10. Ogni segnale lo confrontiamo con la media delle tue chat, in deviazioni standard, e poi sommiamo con i pesi.</p>
+        <p class="measure">In fondo alla classifica, un terzo delle chat, ci sono le chat malmostose; in cima, un altro terzo, le chat preciose; in mezzo le misteriose. Il numero da 0 a 100 è la posizione in classifica. «Prima era» rifà il conto sui 30 giorni precedenti e compare se l'etichetta è cambiata.</p>
+        <p class="measure"><strong>Il limite.</strong> È una classifica: un terzo delle tue chat è sempre malmostoso, anche se ti rispondono tutte benissimo. Con meno di tre chat da giudicare sono tutte misteriose. I pesi li abbiamo scelti noi, non vengono da uno studio.</p>
+      </div>
+      <div class="span-6 start-7">
+        <div class="card">
+          <h3>Gli otto segnali e il loro peso</h3>
+          <ul class="rows weights">
+            <li><span class="rows__name">Quanti messaggi scrive</span><span class="rows__value">+0,5</span></li>
+            <li><span class="rows__name">La sua parte della chat</span><span class="rows__value">+0,25</span></li>
+            <li><span class="rows__name">Post e reel che ti manda</span><span class="rows__value">+0,25</span></li>
+            <li><span class="rows__name">Le conversazioni che chiude l'altra persona</span><span class="rows__value">−0,25</span></li>
+            <li><span class="rows__name">Risposte di tre parole o meno</span><span class="rows__value">−0,15</span></li>
+            <li><span class="rows__name">Risposte alle tue storie</span><span class="rows__value">+0,15</span></li>
+            <li><span class="rows__name">Like seguiti da un messaggio</span><span class="rows__value">+0,15</span></li>
+            <li><span class="rows__name">Like che chiudono il discorso</span><span class="rows__value">−0,1</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="specchio" style="--h: 2" aria-labelledby="specchio-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="specchio-h">Il tuo lato della chat. <span class="muted">Lo stesso metro, puntato su di te.</span></h2>
+      </div>
+      <div class="grid grid--top metrics">
+        <article class="card metric span-6">
+          <h3>Sei una malmostosa? Sei un malamente?</h3>
+          <dl>
+            <dt>Come</dt><dd>Gli stessi segnali, calcolati sui tuoi messaggi, senza i like. Le soglie restano quelle dell'altra parte: in una chat sei malmostosa, o malamente, se scrivi come il terzo più chiuso delle persone con cui parli. L'etichetta generale è quella che vale in più chat; a pari merito, misteriosa o misterioso. La barra conta 1 ogni chat malmostosa e mezzo ogni misteriosa, diviso per le chat.</dd>
+            <dt>Cosa ti dice</dt><dd>Come tratti tu gli altri, misurato come tratti loro.</dd>
+            <dt>Il limite</dt><dd>Qui la meta è al contrario, per gioco: più sei malmostosa, o malamente, più sali. E sulle chat corte il voto cambia con pochi messaggi.</dd>
+          </dl>
+        </article>
+        <article class="card metric span-6">
+          <h3>Occasioni perse</h3>
+          <dl>
+            <dt>Come</dt><dd>Le chat preciose collegate a un profilo che non ti seguono più, o che ti seguono ancora mentre tu hai smesso. La data è quella della prima fotografia dei follower in cui manca il follow.</dd>
+            <dt>Cosa ti dice</dt><dd>Le chat buone che hai lasciato andare.</dd>
+            <dt>Il limite</dt><dd>L'export non dice a quale account corrisponde una chat. Le colleghiamo da sole quando il nome utente è nei link delle sue storie o quando il nome coincide con un solo account; le altre le colleghi tu.</dd>
+          </dl>
+        </article>
+        <article class="card metric span-6">
+          <h3>Chi insegui</h3>
+          <dl>
+            <dt>Come</dt><dd>Almeno 10 tuoi like alle sue storie o risposte ai suoi sticker in 12 mesi, e nessuna sua risposta alle tue storie.</dd>
+            <dt>Cosa ti dice</dt><dd>Quando l'interesse va in una direzione sola.</dd>
+            <dt>Il limite</dt><dd>L'altra persona può guardare ogni tua storia senza mai rispondere. Quello l'export non lo registra.</dd>
+          </dl>
+        </article>
+        <article class="card metric span-6">
+          <h3>Quando riscrivere</h3>
+          <dl>
+            <dt>Come</dt><dd>Le chat preciose e misteriose in silenzio da 7 a 30 giorni, con il giorno e la fascia di 4 ore in cui scrive più spesso nell'ultimo anno. Servono almeno 10 suoi messaggi.</dd>
+            <dt>Cosa ti dice</dt><dd>Chi ricontattare, e a che ora.</dd>
+            <dt>Il limite</dt><dd>Dice quando scrive di solito, non quando ha voglia di sentirti.</dd>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="mentirose" aria-labelledby="mentirose-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="mentirose-h">Mentirose e mentirosi. <span class="muted">Due liste e una sottrazione.</span></h2>
+      </div>
+      <div class="grid grid--top metrics">
+        <article class="card metric span-4">
+          <h3>Chi non ricambia</h3>
+          <dl>
+            <dt>Come</dt><dd>La lista di chi segui meno quella di chi ti segue. Le più recenti prima, per data del follow.</dd>
+            <dt>Cosa ti dice</dt><dd>Chi hai seguito e non ha ricambiato.</dd>
+            <dt>Il limite</dt><dd>Ci finiscono anche cantanti, pagine e negozi, che non ti seguiranno mai.</dd>
+          </dl>
+        </article>
+        <article class="card metric span-4">
+          <h3>E tu sei una mentirosa? O un mentiroso?</h3>
+          <dl>
+            <dt>Come</dt><dd>Il conto al contrario: i follower che non segui, divisi per tutti i tuoi follower. Dal 50% in su è un sì, dal 20% un po', sotto no.</dd>
+            <dt>Cosa ti dice</dt><dd>Quanto lasci cadere tu.</dd>
+            <dt>Il limite</dt><dd>Le soglie sono nostre. Con un profilo pubblico pieno di sconosciuti risulti mentirosa, o mentiroso, per forza.</dd>
+          </dl>
+        </article>
+        <article class="card metric span-4">
+          <h3>Cosa è cambiato</h3>
+          <dl>
+            <dt>Come</dt><dd>Il confronto tra le ultime due fotografie complete dei follower. Chi cambia nome utente lo riconosciamo perché la data del follow resta uguale al secondo.</dd>
+            <dt>Cosa ti dice</dt><dd>Chi ha smesso di seguirti e chi è arrivato.</dd>
+            <dt>Il limite</dt><dd>Con l'export in HTML le date sono al minuto: un cambio di nome risulta un follower perso e uno nuovo.</dd>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="innamorarla" aria-labelledby="innamorarla-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="innamorarla-h">Falla innamorarla, fallo innamorarlo. <span class="muted">Esempi dalle tue chat andate bene.</span></h2>
+      </div>
+      <div class="grid grid--top metrics">
+        <article class="card metric span-6">
+          <h3>Le chat andate avanti</h3>
+          <dl>
+            <dt>Come</dt><dd>Prendiamo le chat iniziate negli ultimi 3 anni e da almeno 30 giorni. Una chat è andata avanti se ha 200 messaggi, se nei primi 300 si parla di vedersi o se oggi è preciosa. Da queste peschiamo l'aggancio, la prima chiacchierata, i riagganci dopo 21 giorni di silenzio e le proposte con un sì.</dd>
+            <dt>Cosa ti dice</dt><dd>Quello che ha già funzionato con te, con le tue parole.</dd>
+            <dt>Il limite</dt><dd>Sono le tue chat, non una regola che vale per tutti. Con poche chat andate bene gli esempi sono pochi.</dd>
+          </dl>
+        </article>
+        <article class="card metric span-6">
+          <h3>Andate avanti contro finite</h3>
+          <dl>
+            <dt>Come</dt><dd>Confrontiamo i primi 10 messaggi delle chat andate avanti con quelli delle chat finite presto: quanto ci ha messo a rispondere, quante domande ha fatto l'altra persona, quante domande da colloquio («di dove sei», «cosa studi»), chi ha riaperto la seconda conversazione.</dd>
+            <dt>Cosa ti dice</dt><dd>Cosa cambia all'inizio tra le chat che partono e quelle che muoiono.</dd>
+            <dt>Il limite</dt><dd>È un confronto, non una causa. Una chat può essere andata bene nonostante l'inizio, non grazie all'inizio.</dd>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="limiti" aria-labelledby="limiti-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="limiti-h">Cosa i numeri non vedono. <span class="muted">Vale per tutte le schede.</span></h2>
+      </div>
+      <ul class="limits">
+        <li><h3>Il visualizzato</h3><p>L'export non dice chi ha letto e quando. «Ti lascia sul visualizzato» per noi vuol dire «non ha risposto».</p></li>
+        <li><h3>Quello che succede fuori</h3><p>Una chat che passa su WhatsApp o diventa un caffè, per noi, sembra finita.</p></li>
+        <li><h3>I messaggi cancellati</h3><p>Quello che è stato annullato o eliminato prima dell'export non c'è.</p></li>
+        <li><h3>Le parole</h3><p>Leggiamo l'italiano con liste di parole. Ironia, dialetto, altre lingue ed emoji ci sfuggono.</p></li>
+        <li><h3>I piccoli numeri</h3><p>Con poche chat o pochi messaggi una percentuale si sposta di molto per un messaggio solo.</p></li>
+        <li><h3>Le persone</h3><p>Un numero descrive come si scrive in chat, non cosa prova qualcuno. Prendilo come un parere, non come una sentenza.</p></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Controlla i conti</h2><p class="t-lead">Le regole sono in due cartelle, una per l'app Android e una per la versione web, e fanno gli stessi conti. Se un numero non ti torna, segnalacelo. </p></div>
+        <a class="btn btn--primary" href="https://github.com/malmostosa/malmostosa.github.io/tree/main/webapp/src/core">Leggi il codice<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word brandname" aria-hidden="true">Malmostosa</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="index.html"><img class="logo" src="img/logo.png" width="515" height="118" alt="Malmostosa"></a>
+          <p class="footer__lede">App open source, per Android e iPhone, che legge le tue chat di Instagram sul telefono.</p>
+        </div>
+        <div class="span-2 start-7 footer__col"><h3>App</h3><ul><li><a href="index.html#app">Le schede</a></li><li><a href="index.html#specchio">Lo specchio</a></li><li><a href="index.html#privacy">Privacy</a></li><li><a href="analisi-dati.html">Analisi dati</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Progetto</h3><ul><li><a href="https://github.com/malmostosa/malmostosa.github.io">Codice su GitHub</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/blob/main/LICENSE">Licenza</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/blob/main/MARCHIO.md">Marchio</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Aiuto</h3><ul><li><a href="index.html#domande">Domande</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/issues">Segnala un problema</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Malmostosa. Non affiliata a Instagram o Meta.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>
