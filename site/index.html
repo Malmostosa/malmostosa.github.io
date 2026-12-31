@@ -183,7 +183,6 @@
       <div class="nav__item"><a class="nav__link" href="#perche">Perché</a></div>
       <div class="nav__item"><a class="nav__link" href="#prova">Provalo</a></div>
       <div class="nav__item"><a class="nav__link" href="#specchio">Specchio</a></div>
-      <div class="nav__item"><a class="nav__link" href="#privacy">Privacy</a></div>
       <div class="nav__item"><a class="nav__link" href="analisi-dati.html">Analisi dati</a></div>
       <div class="nav__item"><a class="nav__link" href="#merch">Merch</a></div>
       <div class="nav__item"><a class="nav__link" href="#domande">Domande</a></div>
@@ -345,30 +344,7 @@
     </div>
   </section>
 
-  <section class="section" id="privacy" aria-labelledby="privacy-h">
-    <div class="wrap grid grid--top">
-      <div class="span-6">
-        <div class="section-head">
-          <h2 id="privacy-h">Le chat restano sul telefono. <span class="muted">L'app non può usare internet.</span></h2>
-        </div>
-        <ul class="rows">
-          <li><span class="rows__name">Nessun permesso internet</span><span class="rows__value">controllabile nell'APK</span></li>
-          <li><span class="rows__name">Nessun account e nessun server</span><span class="rows__value">memoria privata</span></li>
-          <li><span class="rows__name">Gemini solo quando lo chiedi tu</span><span class="rows__value">senza nomi</span></li>
-          <li><span class="rows__name">Backup automatico spento</span><span class="rows__value">il file lo salvi tu</span></li>
-          <li><span class="rows__name">Cancella tutti i dati</span><span class="rows__value">un tasto</span></li>
-        </ul>
-      </div>
-      <div class="span-6 start-7 phone-col">
-        <div class="phone-wrap" data-phone>
-          <figure class="phone" role="group" aria-roledescription="schermate" aria-label="Il primo avvio e le impostazioni"><div class="phone__screen"><div class="phone__track"><img src="img/scr_dark_0_onboarding-540.webp" srcset="img/scr_dark_0_onboarding-540.webp 540w, img/scr_dark_0_onboarding.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Il primo avvio dell'app, che spiega che le chat restano sul telefono" width="1080" height="2400" loading="lazy"><img src="img/scr_dark_5_impostazioni-540.webp" srcset="img/scr_dark_5_impostazioni-540.webp 540w, img/scr_dark_5_impostazioni.webp 1080w" sizes="(max-width: 639px) 60vw, 340px" alt="Le impostazioni dell'app con il profilo, il tema, le notifiche e i dati" width="1080" height="2400" loading="lazy"></div></div></figure>
-          <div class="phone__ctrl"><button type="button" class="phone__dot" aria-label="Schermata 1 di 2" aria-current="true"></button><button type="button" class="phone__dot" aria-label="Schermata 2 di 2" aria-current="false"></button><button type="button" class="phone__pause" aria-pressed="false" aria-label="Ferma le schermate"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3v10M11 3v10"/><path class="i-play" d="M5 3l8 5-8 5z"/></svg></button></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="merch" style="--h: 2" aria-labelledby="merch-h">
+<section class="section" id="merch" style="--h: 2" aria-labelledby="merch-h">
     <div class="wrap">
       <div class="section-head">
         <h2 id="merch-h">Il merch di Malmostosa. <span class="muted">Il verdetto, da indossare.</span></h2>
@@ -410,6 +386,9 @@
         <div class="faq__item"><h3>Funziona su iPhone?</h3><p>Sì, con la <a class="link" href="app/">versione web</a>: aprila in Safari e tocca Condividi, Aggiungi alla schermata Home.</p></div>
         <div class="faq__item"><h3>Da dove prende le chat?</h3><p>Dall'export ufficiale in JSON: Centro gestione account, Scarica le tue informazioni.</p></div>
         <div class="faq__item"><h3>Instagram se ne accorge?</h3><p>No. L'app non si collega a Instagram: legge solo lo zip che scarichi tu.</p></div>
+        <div class="faq__item"><h3>Le chat escono dal telefono?</h3><p>No. L'app per Android non ha il permesso di usare internet, e lo puoi controllare nell'APK. Non c'è nessun account e nessun server: i dati stanno nella memoria privata dell'app.</p></div>
+        <div class="faq__item"><h3>E quando chiedo una risposta a Gemini?</h3><p>Il testo passa all'app di Gemini solo quando lo chiedi tu, dopo che l'hai visto, e senza nomi.</p></div>
+        <div class="faq__item"><h3>Fa il backup delle chat?</h3><p>No, il backup automatico è spento: il file lo salvi tu, dove vuoi. Con un tasto cancelli tutti i dati.</p></div>
         <div class="faq__item"><h3>Quanto costa?</h3><p>Niente. Il codice è aperto, sotto licenza AGPL-3.0.</p></div>
         <div class="faq__item"><h3>Va bene anche per le ragazze?</h3><p>Sì: al primo avvio scegli chi sei e con chi parli.</p></div>
       </div>
@@ -433,7 +412,7 @@
           <a class="nav__logo" href="#top"><img class="logo" src="img/logo.png" width="515" height="118" alt="Malmostosa"></a>
           <p class="footer__lede">App open source, per Android e iPhone, che legge le tue chat di Instagram sul telefono.</p>
         </div>
-        <div class="span-2 start-7 footer__col"><h3>App</h3><ul><li><a href="#specchio">Lo specchio</a></li><li><a href="#privacy">Privacy</a></li><li><a href="analisi-dati.html">Analisi dati</a></li></ul></div>
+        <div class="span-2 start-7 footer__col"><h3>App</h3><ul><li><a href="#specchio">Lo specchio</a></li><li><a href="#domande">Privacy</a></li><li><a href="analisi-dati.html">Analisi dati</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Progetto</h3><ul><li><a href="https://github.com/malmostosa/malmostosa.github.io">Codice su GitHub</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/blob/main/LICENSE">Licenza</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/blob/main/MARCHIO.md">Marchio</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Aiuto</h3><ul><li><a href="#domande">Domande</a></li><li><a href="https://github.com/malmostosa/malmostosa.github.io/issues">Segnala un problema</a></li></ul></div>
       </div>
